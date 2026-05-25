@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -24,14 +24,22 @@ type Props = {
  * the same visual — never a flash of blank grey.
  */
 export function Thumbnail({ src, alt = "", seed, caption, className, bare }: Props) {
+  return (
+    <ThumbnailImage
+      key={src || "placeholder"}
+      src={src}
+      alt={alt}
+      seed={seed}
+      caption={caption}
+      className={className}
+      bare={bare}
+    />
+  );
+}
+
+function ThumbnailImage({ src, alt = "", seed, caption, className, bare }: Props) {
   const [currentSrc, setCurrentSrc] = useState(src);
   const [failed, setFailed] = useState(!src);
-  
-  // React dynamic src update fix: reset failed state when the src changes
-  useEffect(() => {
-    setCurrentSrc(src);
-    setFailed(!src);
-  }, [src]);
 
   const palette = useMemo(() => paletteFor(seed || alt || ""), [seed, alt]);
   const text = caption ?? initialsFrom(seed || alt || "");

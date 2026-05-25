@@ -17,6 +17,7 @@ import {
   Scale,
   BookMarked,
   ChevronRight,
+  type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { TopicCard } from "@/components/site/TopicCard";
@@ -27,8 +28,21 @@ type FeaturedCollection = {
   body: string;
   href: string;
   count: number;
+  countLabel?: string;
   tone: "green" | "gold" | "amber";
   iconName: "book" | "sparkles" | "graduation";
+};
+
+const categoryIcons: Record<string, LucideIcon> = {
+  "Start Here": Compass,
+  "Qur'an & Tafsir": BookOpen,
+  "Prophet, Hadith & Companions": Milestone,
+  "Belief & Creed": Shield,
+  "Worship & Practice": Sprout,
+  "Character & Spiritual Growth": Sparkles,
+  "Family & Society": Users,
+  "Daily Life & Finance": Scale,
+  "Learning & Islamic Sciences": BookMarked,
 };
 
 export function TopicDirectory({
@@ -64,18 +78,6 @@ export function TopicDirectory({
       .filter(([, list]) => list.length > 0);
   }, [filteredTopics, groups, q]);
 
-  function getCategoryIcon(groupName: string) {
-    const g = groupName.toLowerCase();
-    if (g.includes("start here")) return Compass;
-    if (g.includes("qur'an") || g.includes("quran")) return BookOpen;
-    if (g.includes("prophet")) return Milestone;
-    if (g.includes("worship")) return Sprout;
-    if (g.includes("belief") || g.includes("faith") || g.includes("knowing")) return Shield;
-    if (g.includes("family")) return Users;
-    if (g.includes("daily") || g.includes("life")) return Scale;
-    return BookMarked;
-  }
-
   return (
     <>
       {/* Hero */}
@@ -92,10 +94,10 @@ export function TopicDirectory({
           </div>
 
           <div className="max-w-2xl">
-            <h1 className="serif text-4xl text-forest font-semibold mb-3">Explore by Topic</h1>
+            <h1 className="serif text-4xl text-forest font-semibold mb-3">Explore by topic</h1>
             <p className="text-ink-muted max-w-xl leading-relaxed">
-              Eight bigger buckets, fifteen friendly topics. Whether you&apos;re brand new to Islam
-              or going deeper, start anywhere — every door leads inward.
+              Browse Islamic knowledge by clear subject areas, from Qur&apos;an and worship to
+              family, character, finance, history, and advanced study.
             </p>
             <div className="mt-6 max-w-xl relative shadow-sm">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
@@ -158,7 +160,9 @@ export function TopicDirectory({
                   {collection.body}
                 </p>
                 <div className="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs font-semibold text-forest mt-auto">
-                  <span>{collection.count} topics</span>
+                  <span>
+                    {collection.count} {collection.countLabel || "topics"}
+                  </span>
                   <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
@@ -181,7 +185,7 @@ export function TopicDirectory({
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredGroups.map(([group, list]) => {
-              const Icon = getCategoryIcon(group);
+              const Icon = categoryIcons[group] || BookMarked;
               const totalResources = list.reduce((acc, t) => acc + (t.content_count || 0), 0);
               return (
                 <div

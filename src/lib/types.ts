@@ -24,16 +24,7 @@ export function topicLabel(t: Pick<Topic, "name" | "display_name">): string {
  * Canonical ordering of category buckets on the topics page, optimised for
  * new Muslims navigating from "where do I begin" outward.
  */
-export const CATEGORY_GROUP_ORDER = [
-  "Start Here",
-  "The Qur'an",
-  "The Prophet ﷺ",
-  "Worship",
-  "Belief & Faith",
-  "Family Life",
-  "Daily Life",
-  "Going Deeper",
-] as const;
+export { CATEGORY_GROUP_ORDER } from "@/lib/topic-taxonomy";
 
 export type Institution = {
   id: string;

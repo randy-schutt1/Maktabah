@@ -3,13 +3,10 @@ import { AdminKpi } from "@/components/admin/AdminKpi";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { getSupabase } from "@/lib/supabase";
-import { fetchFlags } from "@/lib/queries";
 import {
-  BarChart3,
   ThumbsUp,
   ThumbsDown,
   Eye,
-  Flag,
   AlertTriangle,
   Flame,
   ShieldAlert,
@@ -46,8 +43,8 @@ export default async function AdminAnalyticsPage() {
     )
   );
 
-  let contentMap = new Map();
-  let speakersMap = new Map();
+  const contentMap = new Map();
+  const speakersMap = new Map();
 
   if (contentIds.length > 0) {
     const { data: items } = await sb

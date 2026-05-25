@@ -9,11 +9,7 @@ import {
   Building2,
   BadgeCheck,
   ShieldCheck,
-  Star,
-  Clock,
-  Play,
   PlayCircle,
-  Calendar,
   BookOpen,
   Compass,
   Users,
@@ -29,7 +25,6 @@ import { Badge } from "@/components/ui/Badge";
 import { SeriesCard } from "@/components/site/SeriesCard";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { fetchSpeakerBySlug, fetchContent, fetchSeries } from "@/lib/queries";
-import { SPEAKER_LABELS } from "@/lib/types";
 import { fmtDurationHuman } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";

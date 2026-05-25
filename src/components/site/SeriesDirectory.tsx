@@ -9,12 +9,12 @@ import type { Series } from "@/lib/types";
 
 type SeriesWithSpeaker = Series & { speaker_name?: string };
 
-const LEVELS = ["All Levels", "Beginner", "Intermediate", "Advanced", "General"] as const;
-const LANGUAGES = ["All Languages", "English", "Arabic", "Urdu"] as const;
+type SeriesLevelFilter = "All Levels" | "Beginner" | "Intermediate" | "Advanced" | "General";
+type SeriesLanguageFilter = "All Languages" | "English" | "Arabic" | "Urdu";
 
 export function SeriesDirectory({ series }: { series: SeriesWithSpeaker[] }) {
-  const [level, setLevel] = useState<(typeof LEVELS)[number]>("All Levels");
-  const [language, setLanguage] = useState<(typeof LANGUAGES)[number]>("All Languages");
+  const [level, setLevel] = useState<SeriesLevelFilter>("All Levels");
+  const [language, setLanguage] = useState<SeriesLanguageFilter>("All Languages");
   const [searchQuery, setSearchQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -68,7 +68,7 @@ export function SeriesDirectory({ series }: { series: SeriesWithSpeaker[] }) {
               <div className="flex flex-wrap gap-2 items-center">
                 <select
                   value={level}
-                  onChange={(e) => setLevel(e.target.value as (typeof LEVELS)[number])}
+                  onChange={(e) => setLevel(e.target.value as SeriesLevelFilter)}
                   className="h-9 rounded-lg border border-line bg-card px-3 text-xs font-semibold text-ink-muted focus:outline-none focus:border-forest"
                 >
                   <option value="All Levels">All Levels</option>
@@ -80,7 +80,7 @@ export function SeriesDirectory({ series }: { series: SeriesWithSpeaker[] }) {
                 
                 <select
                   value={language}
-                  onChange={(e) => setLanguage(e.target.value as (typeof LANGUAGES)[number])}
+                  onChange={(e) => setLanguage(e.target.value as SeriesLanguageFilter)}
                   className="h-9 rounded-lg border border-line bg-card px-3 text-xs font-semibold text-ink-muted focus:outline-none focus:border-forest"
                 >
                   <option value="All Languages">All Languages</option>

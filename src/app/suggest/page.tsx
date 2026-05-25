@@ -5,7 +5,6 @@ import Link from "next/link";
 import { 
   Sparkles, 
   ShieldCheck, 
-  BadgeCheck, 
   Eye, 
   CheckCircle2, 
   Users,
@@ -18,7 +17,6 @@ import {
   Mail,
   Scale,
   Compass,
-  ArrowRight,
   BookOpen
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";

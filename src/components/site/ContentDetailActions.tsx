@@ -5,6 +5,12 @@ import { Flag, Share2, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { ReportIssueModal } from "./ReportIssueModal";
 import { getSupabase } from "@/lib/supabase";
 
+function getStoredVote(contentItemId: string): "like" | "dislike" | null {
+  if (typeof window === "undefined") return null;
+  const savedVote = localStorage.getItem(`maktabah_vote_${contentItemId}`);
+  return savedVote === "like" || savedVote === "dislike" ? savedVote : null;
+}
+
 export function ContentDetailActions({
   contentItemId,
 }: {
@@ -16,17 +22,13 @@ export function ContentDetailActions({
   const [copied, setCopied] = useState(false);
   
   // Like/Dislike state
-  const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
+  const [userVote, setUserVote] = useState<"like" | "dislike" | null>(() =>
+    getStoredVote(contentItemId)
+  );
   const [isVoting, setIsVoting] = useState(false);
 
   useEffect(() => {
-    // 1. Load initial vote from localStorage
-    const savedVote = localStorage.getItem(`maktabah_vote_${contentItemId}`);
-    if (savedVote === "like" || savedVote === "dislike") {
-      setUserVote(savedVote);
-    }
-
-    // 2. Track 'view' event once per session
+    // Track 'view' event once per session
     const alreadyViewed = sessionStorage.getItem(`maktabah_view_${contentItemId}`);
     if (!alreadyViewed) {
       const sb = getSupabase();

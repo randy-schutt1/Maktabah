@@ -8,6 +8,7 @@
     "start": "next start -p 4400",
     "lint": "eslint",
     "seed": "tsx scripts/seed-from-xlsx.ts",
+    "taxonomy:apply": "tsx scripts/apply-balanced-taxonomy.ts",
     "refresh:thumbnails": "tsx scripts/refresh-youtube-thumbnails.ts"
   },
   "dependencies": {

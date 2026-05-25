@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   PlayCircle,
   Search,
-  Youtube,
   ExternalLink,
   Maximize2,
   Minimize2,
@@ -17,6 +16,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Thumbnail } from "./Thumbnail";
 import { fmtDuration, fmtDurationHuman } from "@/lib/utils";
 import { getSupabase } from "@/lib/supabase";
+
+function getStoredVote(contentItemId: string): "like" | "dislike" | null {
+  if (typeof window === "undefined") return null;
+  const savedVote = localStorage.getItem(`maktabah_vote_${contentItemId}`);
+  return savedVote === "like" || savedVote === "dislike" ? savedVote : null;
+}
 
 export type PlaylistEpisode = {
   id: string;
@@ -46,20 +51,14 @@ export function SeriesPlaylist({
   const [theater, setTheater] = useState(false);
 
   // Like/Dislike rating state for currently selected video
-  const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
+  const [userVote, setUserVote] = useState<"like" | "dislike" | null>(() =>
+    getStoredVote(episodes[0]?.id || "")
+  );
   const [isVoting, setIsVoting] = useState(false);
 
   // Load vote status and register views on client mount or video switch
   useEffect(() => {
     if (!activeId) return;
-
-    // Load initial vote from localStorage
-    const savedVote = localStorage.getItem(`maktabah_vote_${activeId}`);
-    if (savedVote === "like" || savedVote === "dislike") {
-      setUserVote(savedVote);
-    } else {
-      setUserVote(null);
-    }
 
     // Register view once per session per content item
     const alreadyViewed = sessionStorage.getItem(`maktabah_view_${activeId}`);
@@ -116,6 +115,7 @@ export function SeriesPlaylist({
   }, [episodes, filter]);
 
   function selectEpisode(id: string) {
+    setUserVote(getStoredVote(id));
     setActiveId(id);
     // Scroll the main player into view smoothly
     if (typeof window !== "undefined") {

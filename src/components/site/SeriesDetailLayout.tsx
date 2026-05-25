@@ -10,15 +10,9 @@ import {
   Layers,
   Clock,
   ExternalLink,
-  ChevronRight,
   X,
-  Maximize2,
-  Minimize2,
-  Youtube,
-  User,
   BadgeCheck,
   ShieldCheck,
-  Star,
   Info,
   Flag,
   PlayCircle,
@@ -67,7 +61,6 @@ export function SeriesDetailLayout({
   const [activeTab, setActiveTab] = useState<"episodes" | "about" | "resources">("episodes");
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const activeEpisode = useMemo(() => {
     return episodes.find((e) => e.id === playingId) || null;

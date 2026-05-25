@@ -17,19 +17,18 @@ export type ResultRowItem = {
   source_platform?: string | null;
 };
 
+function FormatIcon({ type }: { type: string | null | undefined }) {
+  const t = type?.toLowerCase() || "";
+  if (t.includes("course") || t.includes("series")) {
+    return <BookOpen size={11} className="shrink-0" />;
+  }
+  if (t.includes("khutbah")) return <Mic size={11} className="shrink-0" />;
+  if (t.includes("reminder")) return <FileText size={11} className="shrink-0" />;
+  return <Tv size={11} className="shrink-0" />;
+}
+
 export function ResultRow({ item }: { item: ResultRowItem }) {
   const topics = Array.from(new Set(item.topics || []));
-
-  function getFormatIcon(type: string | null | undefined) {
-    const t = type?.toLowerCase() || "";
-    if (t.includes("course") || t.includes("series")) return BookOpen;
-    if (t.includes("khutbah")) return Mic;
-    if (t.includes("reminder")) return FileText;
-    return Tv;
-  }
-
-
-  const FormatIcon = getFormatIcon(item.content_type);
 
   return (
     <Link
@@ -80,7 +79,7 @@ export function ResultRow({ item }: { item: ResultRowItem }) {
           <div className="flex flex-wrap items-center gap-3 text-[10px] text-ink-faint leading-none mb-3 font-semibold">
             {item.content_type && (
               <span className="flex items-center gap-1">
-                <FormatIcon size={11} className="shrink-0" />
+                <FormatIcon type={item.content_type} />
                 <span>{item.content_type}</span>
               </span>
             )}

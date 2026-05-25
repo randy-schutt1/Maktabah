@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, ShieldCheck, Star, Clock, Globe, Building2, ChevronRight } from "lucide-react";
+import { BadgeCheck, ShieldCheck, Clock, Globe, Building2, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import type { Speaker } from "@/lib/types";
 

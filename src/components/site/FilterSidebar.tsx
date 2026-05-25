@@ -13,13 +13,105 @@ import {
   BookOpen, 
   Layers, 
   Globe, 
-  Tv 
+  Tv,
+  type LucideIcon,
 } from "lucide-react";
 import { CONTENT_TYPES, LANGUAGES, LEVELS, SOURCE_PLATFORMS, Topic, Speaker } from "@/lib/types";
 
 interface FilterSidebarProps {
   topics?: Topic[];
   speakers?: Speaker[];
+}
+
+function FilterOptionRow({
+  label,
+  checked,
+  onClick,
+  onClear,
+}: {
+  label: string;
+  checked: boolean;
+  onClick: () => void;
+  onClear?: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between group">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex items-center gap-2.5 cursor-pointer text-left py-1 text-sm font-medium text-ink-muted hover:text-forest transition-colors w-full focus:outline-none"
+      >
+        <div
+          className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
+            checked
+              ? "border-forest bg-forest shadow-sm shadow-forest/20 text-cream"
+              : "border-line-strong bg-paper group-hover:border-forest/50 group-hover:bg-cream-2"
+          }`}
+        >
+          {checked && <div className="w-1.5 h-1.5 rounded-full bg-cream animate-scale" />}
+        </div>
+        <span className={checked ? "text-forest font-semibold" : ""}>{label}</span>
+      </button>
+      {checked && onClear && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClear();
+          }}
+          className="text-[10px] text-ink-faint hover:text-red-500 font-bold shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+          title="Clear option"
+        >
+          <X size={12} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AccordionHeader({
+  title,
+  icon: Icon,
+  isOpen,
+  onClick,
+  hasValue,
+  onClear,
+}: {
+  title: string;
+  icon: LucideIcon;
+  isOpen: boolean;
+  onClick: () => void;
+  hasValue: boolean;
+  onClear: () => void;
+}) {
+  return (
+    <div className="flex items-center justify-between py-3 border-b border-line/60">
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex items-center justify-between w-full text-left font-semibold text-ink-muted hover:text-forest transition-colors focus:outline-none"
+      >
+        <div className="flex items-center gap-2">
+          <Icon size={15} className={`text-ink-faint group-hover:text-forest ${hasValue ? "text-forest" : ""}`} />
+          <span className={hasValue ? "text-forest font-bold" : ""}>{title}</span>
+        </div>
+        {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+      </button>
+      {hasValue && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClear();
+          }}
+          className="ml-2 text-[10px] text-ink-faint hover:text-red-500 font-bold p-1 hover:bg-red-50 rounded"
+          title={`Clear ${title}`}
+        >
+          Clear
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps) {
@@ -73,103 +165,15 @@ export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps
     currentPlatform;
 
   // Filter topics and speakers locally based on search inputs
-  const filteredTopics = topics.filter((t) =>
-    (t.display_name || t.name).toLowerCase().includes(topicSearch.toLowerCase())
+  const filteredTopics = topics.filter(
+    (t) =>
+      (t.content_count || 0) > 0 &&
+      (t.display_name || t.name).toLowerCase().includes(topicSearch.toLowerCase())
   );
 
   const filteredSpeakers = speakers.filter((s) =>
     s.name.toLowerCase().includes(speakerSearch.toLowerCase())
   );
-
-  // Helper component to render a premium styled radio/checkbox row
-  function FilterOptionRow({
-    label,
-    checked,
-    onClick,
-    onClear,
-  }: {
-    label: string;
-    checked: boolean;
-    onClick: () => void;
-    onClear?: () => void;
-  }) {
-    return (
-      <div className="flex items-center justify-between group">
-        <button
-          onClick={onClick}
-          className="flex items-center gap-2.5 cursor-pointer text-left py-1 text-sm font-medium text-ink-muted hover:text-forest transition-colors w-full focus:outline-none"
-        >
-          {/* Custom radio button design */}
-          <div
-            className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
-              checked
-                ? "border-forest bg-forest shadow-sm shadow-forest/20 text-cream"
-                : "border-line-strong bg-paper group-hover:border-forest/50 group-hover:bg-cream-2"
-            }`}
-          >
-            {checked && <div className="w-1.5 h-1.5 rounded-full bg-cream animate-scale" />}
-          </div>
-          <span className={checked ? "text-forest font-semibold" : ""}>{label}</span>
-        </button>
-        {checked && onClear && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onClear();
-            }}
-            className="text-[10px] text-ink-faint hover:text-red-500 font-bold shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
-            title="Clear option"
-          >
-            <X size={12} />
-          </button>
-        )}
-      </div>
-    );
-  }
-
-  // Helper component for Accordion Headers
-  function AccordionHeader({
-    title,
-    icon: Icon,
-    isOpen,
-    onClick,
-    hasValue,
-    onClear,
-  }: {
-    title: string;
-    icon: any;
-    isOpen: boolean;
-    onClick: () => void;
-    hasValue: boolean;
-    onClear: () => void;
-  }) {
-    return (
-      <div className="flex items-center justify-between py-3 border-b border-line/60">
-        <button
-          onClick={onClick}
-          className="flex items-center justify-between w-full text-left font-semibold text-ink-muted hover:text-forest transition-colors focus:outline-none"
-        >
-          <div className="flex items-center gap-2">
-            <Icon size={15} className={`text-ink-faint group-hover:text-forest ${hasValue ? "text-forest" : ""}`} />
-            <span className={hasValue ? "text-forest font-bold" : ""}>{title}</span>
-          </div>
-          {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-        </button>
-        {hasValue && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onClear();
-            }}
-            className="ml-2 text-[10px] text-ink-faint hover:text-red-500 font-bold p-1 hover:bg-red-50 rounded"
-            title={`Clear ${title}`}
-          >
-            Clear
-          </button>
-        )}
-      </div>
-    );
-  }
 
   return (
     <aside className="rounded-2xl border border-line bg-card/85 backdrop-blur-md p-5 text-sm shadow-md h-fit sticky top-20">
@@ -181,6 +185,7 @@ export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps
         </div>
         {hasActiveFilters && (
           <button
+            type="button"
             onClick={clearAll}
             className="text-xs text-forest hover:text-forest-deep font-bold transition-colors flex items-center gap-1 border border-forest/20 hover:border-forest px-2 py-1 rounded-full bg-forest/5"
           >
@@ -214,6 +219,7 @@ export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps
                   />
                   {topicSearch && (
                     <button
+                      type="button"
                       onClick={() => setTopicSearch("")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink"
                     >
@@ -265,6 +271,7 @@ export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps
                   />
                   {speakerSearch && (
                     <button
+                      type="button"
                       onClick={() => setSpeakerSearch("")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink"
                     >
@@ -395,4 +402,3 @@ export function FilterSidebar({ topics = [], speakers = [] }: FilterSidebarProps
     </aside>
   );
 }
-

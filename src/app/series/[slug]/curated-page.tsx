@@ -4,7 +4,6 @@ import {
   BookOpen,
   Compass,
   Languages,
-  Layers,
   Clock,
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";

@@ -10,19 +10,15 @@ import {
   Scale,
   BookMarked,
   Bookmark,
-  Clock,
-  PlayCircle,
 } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container, SectionHead } from "@/components/site/Container";
 import { SearchBar } from "@/components/site/SearchBar";
 import { TrustPillars } from "@/components/site/TrustPillars";
 import {
-  fetchTopics,
   fetchSeries,
   speakersByIds,
 } from "@/lib/queries";
-import { topicLabel } from "@/lib/types";
 import { getCuratedSeries } from "@/lib/curated";
 import { fmtDurationHuman } from "@/lib/utils";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -33,60 +29,57 @@ const suggestions = ["Salah", "Quran", "Seerah", "Tawbah", "Marriage", "Riba"];
 
 const circularCategories = [
   {
-    name: "Foundations",
-    sub: "Aqidah, Fiqh, Quran",
+    name: "Belief",
+    sub: "Aqidah, creed",
     icon: BookMarked,
-    href: "/topics#Foundations",
+    href: "/topics#Belief%20%26%20Creed",
   },
   {
     name: "Worship",
     sub: "Salah, Ramadan, Hajj",
     icon: Sprout,
-    href: "/topics#Worship",
+    href: "/topics#Worship%20%26%20Practice",
   },
   {
     name: "Quran & Tafsir",
     sub: "Understanding the Quran",
     icon: BookOpen,
-    href: "/topics#The%20Qur'an",
+    href: "/topics#Qur'an%20%26%20Tafsir",
   },
   {
     name: "Seerah",
     sub: "Life of the Prophet ﷺ",
     icon: Compass,
-    href: "/topics#The%20Prophet%20%EF%B7%BA",
+    href: "/topics#Prophet%2C%20Hadith%20%26%20Companions",
   },
   {
     name: "Family",
     sub: "Marriage, Parenting",
     icon: Users,
-    href: "/topics#Family%20Life",
+    href: "/topics#Family%20%26%20Society",
   },
   {
     name: "Personal Growth",
     sub: "Tazkiyah, Mindset",
     icon: Milestone,
-    href: "/topics#Going%20Deeper",
+    href: "/topics#Character%20%26%20Spiritual%20Growth",
   },
   {
     name: "Society",
     sub: "Community, Ethics",
     icon: Shield,
-    href: "/topics#Daily%20Life",
+    href: "/topics#Daily%20Life%20%26%20Finance",
   },
   {
     name: "Finance & Work",
     sub: "Halal Living, Tools",
     icon: Scale,
-    href: "/topics#Daily%20Life",
+    href: "/topics#Daily%20Life%20%26%20Finance",
   },
 ];
 
 export default async function Home() {
-  const [topics, series] = await Promise.all([
-    fetchTopics(),
-    fetchSeries({ limit: 8 }),
-  ]);
+  const series = await fetchSeries({ limit: 8 });
 
   const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
   const roadmap = getCuratedSeries("start-here-new-muslim");

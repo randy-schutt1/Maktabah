@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search as SearchIcon, RotateCcw, BookOpen, Compass, HelpCircle } from "lucide-react";
+import { RotateCcw, BookOpen, Compass, HelpCircle } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
 import { SearchBar } from "@/components/site/SearchBar";

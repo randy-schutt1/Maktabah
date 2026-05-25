@@ -7,16 +7,17 @@ export const dynamic = "force-dynamic";
 
 export default async function TopicsPage() {
   const topics = await fetchTopics();
-  const beginner = topics.filter((t) => t.beginner_friendly);
+  const visibleTopics = topics.filter((t) => (t.content_count || 0) > 0 || t.slug === "new-muslim");
+  const beginner = visibleTopics.filter((t) => t.beginner_friendly);
 
-  const groups = topics.reduce<Record<string, typeof topics>>((acc, t) => {
+  const groups = visibleTopics.reduce<Record<string, typeof visibleTopics>>((acc, t) => {
     const k = t.category_group || "Going Deeper";
     if (!acc[k]) acc[k] = [];
     acc[k].push(t);
     return acc;
   }, {});
 
-  // Order groups per the new-Muslim-friendly canonical order, with unknowns trailing.
+  // Order groups per the balanced library taxonomy, with unknowns trailing.
   const orderedGroups = (
     CATEGORY_GROUP_ORDER.filter((g) => groups[g])
       .map((g) => [g, groups[g]] as [string, typeof topics])
@@ -28,18 +29,19 @@ export default async function TopicsPage() {
   );
 
   const findTopicHref = (slug: string, fallbackIndex: number) => {
-    const topic = topics.find((t) => t.slug === slug) || topics[fallbackIndex] || topics[0];
+    const topic = visibleTopics.find((t) => t.slug === slug) || visibleTopics[fallbackIndex] || visibleTopics[0];
     return topic ? `/topics/${topic.slug}` : "/topics";
   };
 
   const featuredCollections = [
     {
       title: "Start Here",
-      body: "Brand new to Islam? Start with our hand-built ten-step roadmap.",
+      body: "Brand new to Islam? Start with our hand-built new Muslim roadmap.",
       iconName: "sparkles" as const,
       tone: "green" as const,
       href: "/series/start-here-new-muslim",
-      count: 10,
+      count: 20,
+      countLabel: "lessons",
     },
     {
       title: "How to Worship",
@@ -47,7 +49,7 @@ export default async function TopicsPage() {
       iconName: "book" as const,
       tone: "gold" as const,
       href: findTopicHref("ibadah", 1),
-      count: topics.filter((t) => t.category_group === "Worship").length,
+      count: topics.filter((t) => t.category_group === "Worship & Practice").length,
     },
     {
       title: "Beginner-Friendly Topics",
@@ -62,7 +64,7 @@ export default async function TopicsPage() {
   return (
     <SiteShell>
       <TopicDirectory
-        topics={topics}
+        topics={visibleTopics}
         beginner={beginner.slice(0, 6)}
         groups={orderedGroups}
         featuredCollections={featuredCollections}
