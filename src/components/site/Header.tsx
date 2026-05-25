@@ -8,6 +8,7 @@ import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
 const nav = [
+  { label: "Home", href: "/" },
   { label: "Topics", href: "/topics" },
   { label: "Speakers", href: "/speakers" },
   { label: "Series", href: "/series" },
@@ -30,7 +31,7 @@ export function Header() {
         <Logo />
         <nav className="hidden md:flex items-center gap-7 text-sm">
           {nav.map((n) => {
-            const active = pathname === n.href || pathname.startsWith(n.href + "/");
+            const active = n.href === "/" ? pathname === "/" : pathname === n.href || pathname.startsWith(n.href + "/");
             return (
               <Link
                 key={n.href}
@@ -81,7 +82,7 @@ export function Header() {
         <nav className="md:hidden border-t border-line bg-cream px-6 py-3 shadow-sm">
           <div className="grid gap-1 text-sm">
             {nav.map((n) => {
-              const active = pathname === n.href || pathname.startsWith(n.href + "/");
+              const active = n.href === "/" ? pathname === "/" : pathname === n.href || pathname.startsWith(n.href + "/");
               return (
                 <Link
                   key={n.href}
