@@ -103,6 +103,18 @@ export async function fetchContent(opts?: {
   return (data || []) as ContentItem[];
 }
 
+export async function fetchContentByTopicIds(topicIds: string[]) {
+  if (topicIds.length === 0) return [];
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("content_items")
+    .select("*")
+    .eq("publication_status", "published")
+    .in("primary_topic_id", topicIds)
+    .order("published_at", { ascending: false });
+  return (data || []) as ContentItem[];
+}
+
 /** Hand-picked, ordered tiles for the Home page hero rail. */
 export async function fetchFeaturedHomeContent(): Promise<ContentItem[]> {
   const sb = getSupabase();

@@ -20,6 +20,55 @@ export type TopicTaxonomyEntry = {
   sort_order: number;
 };
 
+export const CATEGORY_GROUP_DETAILS: Record<CategoryGroup, { slug: string; description: string }> = {
+  "Start Here": {
+    slug: "start-here",
+    description: "A gentle entry point for brand-new Muslims and anyone rebuilding foundations.",
+  },
+  "Qur'an & Tafsir": {
+    slug: "quran-and-tafsir",
+    description: "Recitation, tafsir, surah studies, and reflections on the Book of Allah.",
+  },
+  "Prophet, Hadith & Companions": {
+    slug: "prophet-hadith-and-companions",
+    description: "Seerah, hadith, Sahabah, and the first generations of Islam.",
+  },
+  "Belief & Creed": {
+    slug: "belief-and-creed",
+    description: "Aqeedah, tawheed, Allah's names and attributes, and realities of faith.",
+  },
+  "Worship & Practice": {
+    slug: "worship-and-practice",
+    description: "Prayer, fasting, hajj, dua, zakah, and daily worship.",
+  },
+  "Character & Spiritual Growth": {
+    slug: "character-and-spiritual-growth",
+    description: "Tazkiyah, repentance, patience, gratitude, manners, and guarding the heart.",
+  },
+  "Family & Society": {
+    slug: "family-and-society",
+    description: "Family, children, youth, women, community, and lived Muslim experience.",
+  },
+  "Daily Life & Finance": {
+    slug: "daily-life-and-finance",
+    description: "Dawah, Muslim identity, halal and haram, money, business, and finance.",
+  },
+  "Learning & Islamic Sciences": {
+    slug: "learning-and-islamic-sciences",
+    description: "Arabic, history, scholars, fiqh, usul, books, and structured study.",
+  },
+};
+
+export function categoryGroupToSlug(group: string): string {
+  return CATEGORY_GROUP_DETAILS[group as CategoryGroup]?.slug || "";
+}
+
+export function categoryGroupFromSlug(slug: string): CategoryGroup | null {
+  return (
+    CATEGORY_GROUP_ORDER.find((group) => CATEGORY_GROUP_DETAILS[group].slug === slug) || null
+  );
+}
+
 export const TOPIC_TAXONOMY: Record<string, TopicTaxonomyEntry> = {
   "new-muslim": {
     category_group: "Start Here",
