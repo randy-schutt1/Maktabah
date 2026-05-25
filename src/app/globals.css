@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, "Times New Roman", serif;
+
+  /* Brand palette — calm, scholarly, Islamic */
+  --color-ink: #1c1f1d;
+  --color-ink-muted: #5b6260;
+  --color-ink-faint: #8a918f;
+
+  --color-cream: #f5efe4;
+  --color-cream-2: #efe7d7;
+  --color-paper: #fbf7ee;
+  --color-card: #ffffff;
+
+  --color-line: #e6dfce;
+  --color-line-strong: #d4cab1;
+
+  --color-forest: #1b4332;
+  --color-forest-deep: #102a1f;
+  --color-forest-soft: #2d6a4f;
+  --color-forest-faint: #e7efe9;
+
+  --color-gold: #b88a3e;
+  --color-gold-soft: #d8b67a;
+  --color-gold-faint: #f3e8cf;
+
+  --color-rose: #b94f5a;
+  --color-amber: #c98e2c;
+  --color-info: #2c6ea1;
+  --color-success: #2f7a52;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-forest);
+  color: var(--color-cream);
+}
+
+/* Subtle hand-drawn arabesque divider */
+.divider-arabesque {
+  background-image: radial-gradient(circle at 1px 1px, var(--color-line-strong) 1px, transparent 0);
+  background-size: 14px 14px;
+  height: 1px;
+  background-repeat: repeat-x;
+}
+
+/* Tasteful scrollbars */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 999px; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+.serif { font-family: var(--font-serif); }

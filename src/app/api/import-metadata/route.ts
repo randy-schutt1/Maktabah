@@ -1,0 +1,29 @@
+import { NextResponse } from "next/server";
+import { fetchVideoMetadata } from "@/lib/youtube";
+
+type ImportRequest = {
+  url?: string;
+};
+
+export async function POST(request: Request) {
+  let body: ImportRequest;
+  try {
+    body = (await request.json()) as ImportRequest;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  if (!body.url) {
+    return NextResponse.json({ error: "URL is required." }, { status: 400 });
+  }
+
+  const metadata = await fetchVideoMetadata(body.url);
+  if (!metadata) {
+    return NextResponse.json(
+      { error: "Could not import metadata from that URL." },
+      { status: 422 }
+    );
+  }
+
+  return NextResponse.json(metadata);
+}
