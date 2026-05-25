@@ -221,3 +221,18 @@ export async function adminStats() {
     brokenLinks: brokenLinks.count || 0,
   };
 }
+
+export async function fetchHomeStats() {
+  const sb = getSupabase();
+  const [resources, speakers, institutions] = await Promise.all([
+    sb.from("content_items").select("id", { count: "exact", head: true }).eq("publication_status", "published"),
+    sb.from("speakers").select("id", { count: "exact", head: true }).eq("is_active", true),
+    sb.from("institutions").select("id", { count: "exact", head: true }).eq("is_active", true),
+  ]);
+  return {
+    resources: resources.count || 0,
+    speakers: speakers.count || 0,
+    institutions: institutions.count || 0,
+  };
+}
+

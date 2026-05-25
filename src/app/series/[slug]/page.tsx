@@ -135,52 +135,7 @@ export default async function SeriesDetail({
           <span className="text-ink truncate">{series.title}</span>
         </nav>
 
-        {/* Playlist source banner */}
-        {playlistSource_mode && (
-          <div
-            className={`mb-4 rounded-lg px-4 py-2.5 text-xs flex items-center justify-between gap-3 border ${
-              playlistSource_mode === "youtube_api"
-                ? "bg-forest-faint text-forest border-forest/15"
-                : "bg-amber-50 text-amber border-amber/30"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  playlistSource_mode === "youtube_api" ? "bg-forest" : "bg-amber"
-                }`}
-              />
-              <span>
-                {playlistSource_mode === "youtube_api" ? (
-                  <>
-                    Loaded live from YouTube playlist{" "}
-                    <code className="font-mono text-[11px] opacity-80">
-                      {playlistSource?.video_id}
-                    </code>{" "}
-                    · {episodes.length} videos
-                  </>
-                ) : (
-                  <>
-                    Mock preview — set <code className="font-mono text-[11px]">YOUTUBE_API_KEY</code>{" "}
-                    in <code className="font-mono text-[11px]">.env.local</code> to load the live
-                    playlist
-                    {playlistError ? ` (last error: ${playlistError})` : ""}
-                  </>
-                )}
-              </span>
-            </div>
-            {playlistSource && (
-              <a
-                href={`https://www.youtube.com/playlist?list=${playlistSource.video_id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="underline hover:opacity-80"
-              >
-                Open playlist ↗
-              </a>
-            )}
-          </div>
-        )}
+
 
         {/* Premium Layout */}
         <SeriesDetailLayout

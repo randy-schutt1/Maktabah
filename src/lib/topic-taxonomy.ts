@@ -149,8 +149,8 @@ export const TOPIC_TAXONOMY: Record<string, TopicTaxonomyEntry> = {
   },
   seerah: {
     category_group: "Prophet, Hadith & Companions",
-    display_name: "Life of the Prophet ﷺ",
-    tagline: "The seerah, character, and example of Prophet Muhammad ﷺ.",
+    display_name: "Seerah & Biographies",
+    tagline: "The life of Prophet Muhammad ﷺ, stories of the Prophets (AS), Sahabah, and scholars.",
     beginner_friendly: true,
     sort_order: 30,
   },
@@ -161,13 +161,6 @@ export const TOPIC_TAXONOMY: Record<string, TopicTaxonomyEntry> = {
     beginner_friendly: true,
     sort_order: 31,
   },
-  "early-muslims": {
-    category_group: "Prophet, Hadith & Companions",
-    display_name: "Companions & Early Muslims",
-    tagline: "Stories of the Sahabah and the first generations.",
-    beginner_friendly: true,
-    sort_order: 32,
-  },
   women: {
     category_group: "Prophet, Hadith & Companions",
     display_name: "Mothers of the Believers",
@@ -175,10 +168,17 @@ export const TOPIC_TAXONOMY: Record<string, TopicTaxonomyEntry> = {
     beginner_friendly: true,
     sort_order: 33,
   },
-  aqeedah: {
+  allah: {
     category_group: "Belief & Creed",
     display_name: "Knowing Allah",
-    tagline: "Allah's names, attributes, tawheed, and the realities of faith.",
+    tagline: "Get to know Allah, His names, His attributes, and His signs in the cosmos.",
+    beginner_friendly: true,
+    sort_order: 39,
+  },
+  aqeedah: {
+    category_group: "Belief & Creed",
+    display_name: "Belief & Creed (Aqeedah)",
+    tagline: "Structured study of Islamic belief, tawheed, and foundations of faith.",
     beginner_friendly: true,
     sort_order: 40,
   },
@@ -315,13 +315,7 @@ export const TOPIC_TAXONOMY: Record<string, TopicTaxonomyEntry> = {
     beginner_friendly: false,
     sort_order: 92,
   },
-  "scholars-and-imams": {
-    category_group: "Learning & Islamic Sciences",
-    display_name: "Scholars & Imams",
-    tagline: "Biographies and lessons from major scholars of Islam.",
-    beginner_friendly: false,
-    sort_order: 93,
-  },
+
 };
 
 export const TOPIC_GROUP_BY_SLUG = Object.fromEntries(

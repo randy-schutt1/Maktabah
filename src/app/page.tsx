@@ -18,6 +18,7 @@ import { TrustPillars } from "@/components/site/TrustPillars";
 import {
   fetchSeries,
   speakersByIds,
+  fetchHomeStats,
 } from "@/lib/queries";
 import { getCuratedSeries } from "@/lib/curated";
 import { fmtDurationHuman } from "@/lib/utils";
@@ -79,7 +80,10 @@ const circularCategories = [
 ];
 
 export default async function Home() {
-  const series = await fetchSeries({ limit: 8 });
+  const [series, stats] = await Promise.all([
+    fetchSeries({ limit: 8 }),
+    fetchHomeStats(),
+  ]);
 
   const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
   const roadmap = getCuratedSeries("start-here-new-muslim");
@@ -302,7 +306,9 @@ export default async function Home() {
               <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
                 <BookOpen size={18} />
               </div>
-              <div className="serif text-2xl md:text-3xl font-bold text-forest">2,450+</div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">
+                {stats.resources.toLocaleString()}+
+              </div>
               <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Curated Resources</div>
             </div>
             
@@ -310,7 +316,9 @@ export default async function Home() {
               <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
                 <Users size={18} />
               </div>
-              <div className="serif text-2xl md:text-3xl font-bold text-forest">180+</div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">
+                {stats.speakers.toLocaleString()}+
+              </div>
               <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Trusted Scholars</div>
             </div>
             
@@ -318,7 +326,9 @@ export default async function Home() {
               <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
                 <Compass size={18} />
               </div>
-              <div className="serif text-2xl md:text-3xl font-bold text-forest">15+</div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">
+                {stats.institutions.toLocaleString()}+
+              </div>
               <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Institutions</div>
             </div>
           </div>

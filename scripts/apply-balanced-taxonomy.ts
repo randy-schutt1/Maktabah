@@ -58,27 +58,22 @@ async function main() {
     updatedTopics += 1;
   }
 
-  const { data: contentRows, error: contentError } = await supabase
-    .from("content_items")
-    .select("primary_topic_id")
-    .eq("publication_status", "published")
-    .returns<ContentRow[]>();
-
-  if (contentError) throw contentError;
-
-  const counts = new Map<string, number>();
-  for (const item of contentRows || []) {
-    if (!item.primary_topic_id) continue;
-    counts.set(item.primary_topic_id, (counts.get(item.primary_topic_id) || 0) + 1);
-  }
-
+  console.log("Recalculating content counts...");
   for (const topic of topics || []) {
-    const { error } = await supabase
-      .from("topics")
-      .update({ content_count: counts.get(topic.id) || 0 })
-      .eq("id", topic.id);
+    const { count, error } = await supabase
+      .from("content_items")
+      .select("id", { count: "exact", head: true })
+      .eq("primary_topic_id", topic.id)
+      .eq("publication_status", "published");
 
     if (error) throw error;
+
+    await supabase
+      .from("topics")
+      .update({ content_count: count || 0 })
+      .eq("id", topic.id);
+      
+    console.log(`  Topic ${topic.slug}: ${count} published items`);
   }
 
   console.log(`Updated ${updatedTopics} topics`);

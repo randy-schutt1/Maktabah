@@ -75,6 +75,8 @@ const CATEGORY_GROUP_BY_CATEGORY: Record<string, string> = {
   Dawah: "Society",
   "New Muslim": "Foundations",
   "Halal Living & Finance": "Finance & Work",
+  "Knowing Allah": "Foundations",
+  "Seerah & Biographies": "Seerah & History",
 };
 
 function s(v: unknown): string | null {
@@ -121,9 +123,66 @@ async function main() {
   const rows = XLSX.utils.sheet_to_json<Row>(sheet, { defval: null });
   console.log(`Parsed ${rows.length} rows from 'Import Ready'`);
 
+  // Pre-process rows to map topic slugs dynamically based on subject and titles
+  const processedRows: Row[] = rows.map((r) => {
+    let topicSlug = s(r.topic_slug) || "";
+    const subj = s(r.subject) || "";
+    const sGroup = s(r.series_group) || "";
+    const titleStr = s(r.resource_title) || "";
+    const descStr = s(r.description) || "";
+
+    // 1. Map Prophets AS biographies from aqeedah to seerah
+    if (
+      topicSlug === "aqeedah" &&
+      (subj.includes("Stories of the Prophets") ||
+        subj.includes("Prophets and Demons") ||
+        sGroup.includes("Stories of the Prophets") ||
+        sGroup.includes("Prophets & Demons"))
+    ) {
+      topicSlug = "seerah";
+    }
+
+    // 2. Map early-muslims and scholars-and-imams to seerah
+    if (topicSlug === "early-muslims" || topicSlug === "scholars-and-imams") {
+      topicSlug = "seerah";
+    }
+
+    // 3. Map Allah-related aqeedah to the new "allah" topic
+    if (topicSlug === "aqeedah") {
+      const isAllahRelated =
+        subj.includes("Knowing Allah") ||
+        subj.includes("Names of Allah") ||
+        subj.includes("Angels") ||
+        subj.includes("Allah and the Cosmos") ||
+        subj.includes("Tawakkul") ||
+        sGroup.includes("Knowing Allah") ||
+        sGroup.includes("Names") ||
+        sGroup.includes("Cosmos") ||
+        sGroup.includes("Tawakkul") ||
+        titleStr.toLowerCase().includes("know allah") ||
+        titleStr.toLowerCase().includes("knowing allah") ||
+        titleStr.toLowerCase().includes("get to know allah") ||
+        titleStr.toLowerCase().includes("who is allah") ||
+        titleStr.toLowerCase().includes("allah's name") ||
+        titleStr.toLowerCase().includes("names of allah") ||
+        descStr.toLowerCase().includes("get to know allah") ||
+        descStr.toLowerCase().includes("knowing allah");
+
+      if (isAllahRelated) {
+        topicSlug = "allah";
+      }
+    }
+
+    return {
+      ...r,
+      topic_slug: topicSlug || null,
+      category: topicSlug === "allah" ? "Knowing Allah" : (topicSlug === "seerah" ? "Seerah & Biographies" : r.category),
+    };
+  });
+
   // ── 1. Topics ─────────────────────────────────────────────
   const topics = unique(
-    rows
+    processedRows
       .filter((r) => s(r.topic_slug))
       .map((r) => {
         const cat = s(r.category) || "Other";
@@ -133,8 +192,8 @@ async function main() {
           description: `Curated ${cat.toLowerCase()} content from trusted scholars and channels.`,
           category_group: CATEGORY_GROUP_BY_CATEGORY[cat] || cat,
           icon: ICON_BY_TOPIC[s(r.topic_slug)!] || "BookOpen",
-          beginner_friendly: ["quran", "ibadah", "seerah", "aqeedah", "new-muslim"].includes(s(r.topic_slug)!),
-          is_featured: ["quran", "seerah", "ibadah", "aqeedah", "hadiths", "family-character"].includes(s(r.topic_slug)!),
+          beginner_friendly: ["quran", "ibadah", "seerah", "aqeedah", "allah", "new-muslim"].includes(s(r.topic_slug)!),
+          is_featured: ["quran", "seerah", "ibadah", "aqeedah", "allah", "hadiths", "family-character"].includes(s(r.topic_slug)!),
           is_active: true,
         };
       }),
@@ -145,7 +204,7 @@ async function main() {
 
   // ── 2. Institutions ──────────────────────────────────────
   const institutions = unique(
-    rows
+    processedRows
       .filter((r) => s(r.institution_or_channel))
       .map((r) => {
         const name = s(r.institution_or_channel)!;
@@ -162,7 +221,7 @@ async function main() {
   await upsert("institutions", institutions);
 
   // ── 3. Speakers ───────────────────────────────────────────
-  const speakerRows = rows.filter((r) => s(r.speaker_slug));
+  const speakerRows = processedRows.filter((r) => s(r.speaker_slug));
   const speakers = unique(
     speakerRows.map((r) => {
       const name = s(r.speaker_or_reciter) || s(r.speaker_slug)!;
@@ -208,7 +267,7 @@ async function main() {
   // ── 4. Series ─────────────────────────────────────────────
   // group rows by series_slug to derive level / language / total_episodes / dominant speaker
   const seriesGroups = new Map<string, Row[]>();
-  for (const r of rows) {
+  for (const r of processedRows) {
     const slug = s(r.series_slug);
     if (!slug) continue;
     const arr = seriesGroups.get(slug) || [];
@@ -245,7 +304,7 @@ async function main() {
   // ── 5. Content items ─────────────────────────────────────
   // Episode numbering: per series_slug, order by row order (sheet order)
   const epCounter = new Map<string, number>();
-  const items = rows
+  const items = processedRows
     .filter((r) => s(r.resource_slug))
     .map((r, idx) => {
       const sSlug = s(r.series_slug);
@@ -294,17 +353,25 @@ async function main() {
 
   // ── 6. Recompute counts ───────────────────────────────────
   console.log("Updating per-topic content counts…");
-  // refresh via direct SQL-like RPC: rely on a manual recount in JS
-  const fresh = await sb.from("content_items").select("primary_topic_id").eq("publication_status", "published");
-  const tally = new Map<string, number>();
-  for (const row of fresh.data || []) {
-    const id = (row as { primary_topic_id: string | null }).primary_topic_id;
-    if (id) tally.set(id, (tally.get(id) || 0) + 1);
+  const topicList = await sb.from("topics").select("id, name, slug");
+  if (topicList.data) {
+    let successCount = 0;
+    for (const topic of topicList.data) {
+      const { count, error } = await sb
+        .from("content_items")
+        .select("id", { count: "exact", head: true })
+        .eq("primary_topic_id", topic.id)
+        .eq("publication_status", "published");
+      if (error) {
+        console.error(`Failed to count for topic ${topic.name}:`, error.message);
+      } else {
+        await sb.from("topics").update({ content_count: count || 0 }).eq("id", topic.id);
+        console.log(`  Topic ${topic.slug}: ${count} published items`);
+        successCount++;
+      }
+    }
+    console.log(`Done. Topics with content updated: ${successCount}`);
   }
-  for (const [tid, n] of tally) {
-    await sb.from("topics").update({ content_count: n }).eq("id", tid);
-  }
-  console.log(`Done. Topics with content: ${tally.size}`);
   console.log("✓ Seed complete.");
 }
 

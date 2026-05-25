@@ -107,7 +107,6 @@ export function TopicDirectory({
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredGroups.map(([group, list]) => {
               const Icon = categoryIcons[group] || BookMarked;
-              const totalResources = list.reduce((acc, t) => acc + (t.content_count || 0), 0);
               const slug = categoryGroupToSlug(group);
               const detail = CATEGORY_GROUP_DETAILS[group as CategoryGroup];
               return (
@@ -124,9 +123,7 @@ export function TopicDirectory({
                       </div>
                       <div>
                         <div className="serif text-xl font-semibold text-ink leading-none group-hover:text-forest transition">{group}</div>
-                        <div className="text-[10px] text-ink-faint mt-1 uppercase tracking-wider font-semibold">
-                          {totalResources} {totalResources === 1 ? "video" : "videos"}
-                        </div>
+
                       </div>
                     </div>
                     <ArrowRight size={16} className="text-ink-faint group-hover:text-forest group-hover:translate-x-1 transition-all shrink-0" />

@@ -91,9 +91,6 @@ export function TopicFilters({
             <Filter size={14} /> Filter content
           </div>
           <div className="flex items-center gap-3 text-xs text-ink-muted">
-            <span>
-              {filtered.length} of {totalEpisodes}
-            </span>
             {activeCount > 0 && (
               <button
                 onClick={clearAll}
@@ -215,13 +212,6 @@ function FilterChip({
       } ${count === 0 ? "opacity-40 pointer-events-none" : ""}`}
     >
       {label}
-      <span
-        className={`text-[10px] font-normal ${
-          active ? "text-cream/80" : "text-ink-faint"
-        }`}
-      >
-        {count}
-      </span>
     </button>
   );
 }
