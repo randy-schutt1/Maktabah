@@ -32,7 +32,9 @@ export default async function Home() {
     level: c.level,
     duration_seconds: c.duration_seconds,
     format: c.format,
-    href: c.format === "Playlist" && c.series_id ? `/series/${c.slug.replace(/-\d+$/, "")}` : undefined,
+    // Featured tiles always link to their content detail — the content page handles
+    // both single videos and full-playlist embeds gracefully.
+    href: undefined,
     eyebrow:
       i === 0
         ? "Start here"

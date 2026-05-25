@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ChevronRight,
-  Bookmark,
   BookOpen,
   Compass,
   Languages,
@@ -32,10 +31,10 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
 
   // Preserve the curated order
   const episodes: PlaylistEpisode[] = series.episodes
-    .map((curated, idx) => {
+    .flatMap((curated, idx) => {
       const item = itemBySlug.get(curated.slug);
-      if (!item) return null;
-      return {
+      if (!item) return [];
+      return [{
         id: item.id,
         slug: item.slug,
         title: curated.display_title,
@@ -47,9 +46,8 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
         episode_number: idx + 1,
         speaker_name: speakers.get(item.speaker_id || "")?.name,
         content_type: item.content_type,
-      } satisfies PlaylistEpisode;
-    })
-    .filter((e): e is PlaylistEpisode => e !== null);
+      } satisfies PlaylistEpisode];
+    });
 
   const totalSeconds = episodes.reduce(
     (sum, e) => sum + (e.duration_seconds || 0),
@@ -118,18 +116,12 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
                 )}
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button
+                <a
+                  href="#series-player"
                   className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-cream text-forest-deep font-medium hover:bg-cream/90 transition shadow-sm"
-                  type="button"
                 >
                   <BookOpen size={15} /> Begin Step 1
-                </button>
-                <button
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-md border border-cream/30 bg-cream/10 text-cream font-medium hover:bg-cream/20 transition"
-                  type="button"
-                >
-                  <Bookmark size={15} /> Save Path
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -151,10 +143,7 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
 
         <SeriesPlaylist
           seriesTitle={series.title}
-          seriesDescription={series.description}
           episodes={episodes}
-          level={series.level}
-          language={series.language}
         />
       </Container>
     </SiteShell>

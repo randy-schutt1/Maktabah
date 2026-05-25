@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Search, BookOpenText, Sparkles, GraduationCap } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { TopicCard } from "@/components/site/TopicCard";
-import type { Topic } from "@/lib/types";
+import { type Topic, topicLabel } from "@/lib/types";
 
 type FeaturedCollection = {
   title: string;
@@ -33,7 +33,7 @@ export function TopicDirectory({
   const filteredTopics = useMemo(() => {
     if (!q) return topics;
     return topics.filter((topic) =>
-      [topic.name, topic.description, topic.category_group]
+      [topic.name, topic.display_name, topic.tagline, topic.description, topic.category_group]
         .filter(Boolean)
         .some((value) => value!.toLowerCase().includes(q))
     );
@@ -56,7 +56,8 @@ export function TopicDirectory({
         <div className="mx-auto max-w-7xl px-6 py-14">
           <h1 className="serif text-4xl text-ink mb-3">Explore by Topic</h1>
           <p className="text-ink-muted max-w-2xl">
-            Browse our carefully organized topics to discover Islamic knowledge on any subject.
+            Eight bigger buckets, fifteen friendly topics. Whether you&apos;re brand new to Islam
+            or going deeper, start anywhere — every door leads inward.
           </p>
           <div className="mt-6 max-w-xl relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
@@ -87,7 +88,9 @@ export function TopicDirectory({
                 <div className="font-medium text-ink">{collection.title}</div>
                 <p className="text-sm text-ink-muted mt-1">{collection.body}</p>
                 <div className="mt-4 inline-flex items-center gap-1.5">
-                  <Badge tone={collection.tone}>{collection.count} topics</Badge>
+                  <Badge tone={collection.tone}>
+                    {collection.count} {collection.count === 1 ? "topic" : "topics"}
+                  </Badge>
                 </div>
               </Link>
             ))}
@@ -113,17 +116,35 @@ export function TopicDirectory({
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredGroups.map(([group, list]) => (
-              <div key={group} className="rounded-xl border border-line bg-card p-5">
-                <div className="font-medium text-ink mb-1">{group}</div>
-                <div className="text-xs text-ink-faint mb-3">{list.length} topics</div>
-                <div className="flex flex-wrap gap-1.5">
+              <div
+                key={group}
+                id={group}
+                className="rounded-xl border border-line bg-card p-5 scroll-mt-24"
+              >
+                <div className="serif text-lg text-ink leading-tight mb-1">{group}</div>
+                <div className="text-xs text-ink-faint mb-4 uppercase tracking-wider">
+                  {list.length} {list.length === 1 ? "topic" : "topics"}
+                </div>
+                <div className="space-y-1.5">
                   {list.map((topic) => (
                     <Link
                       key={topic.id}
                       href={`/topics/${topic.slug}`}
-                      className="text-xs px-2.5 py-1 rounded-full bg-cream-2 hover:bg-forest hover:text-cream transition border border-line"
+                      className="flex items-center justify-between gap-3 px-3 py-2 rounded-md hover:bg-forest-faint text-sm transition group"
                     >
-                      {topic.name}
+                      <span>
+                        <span className="text-ink font-medium group-hover:text-forest">
+                          {topicLabel(topic)}
+                        </span>
+                        {topic.tagline && (
+                          <span className="block text-[11px] text-ink-faint line-clamp-1">
+                            {topic.tagline}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wider text-ink-faint">
+                        {topic.content_count}
+                      </span>
                     </Link>
                   ))}
                 </div>
@@ -148,6 +169,7 @@ export function TopicDirectory({
 }
 
 function CollectionIcon({ name }: { name: FeaturedCollection["iconName"] }) {
-  const text = name === "book" ? "B" : name === "sparkles" ? "*" : "A";
-  return <span className="serif text-lg leading-none">{text}</span>;
+  const Icon =
+    name === "book" ? BookOpenText : name === "sparkles" ? Sparkles : GraduationCap;
+  return <Icon size={20} />;
 }

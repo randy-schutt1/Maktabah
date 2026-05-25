@@ -62,7 +62,7 @@ export const CURATED_SERIES: CuratedSeries[] = [
         teaser: "Who is the One you are praying to?",
       },
       {
-        slug: "seerah-of-the-prophet-muhammad-ﷺ-complete-series-56",
+        slug: "seerah-of-the-prophet-muhammad-saw-complete-series-56",
         display_title: "5 · Meet the Prophet Muhammad ﷺ",
         teaser: "The life and character of the Messenger of Allah ﷺ.",
       },

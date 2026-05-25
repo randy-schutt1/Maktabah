@@ -12,6 +12,7 @@ import {
   fetchSeries,
   speakersByIds,
 } from "@/lib/queries";
+import { topicLabel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +67,7 @@ export default async function TopicDetail({
             Topics
           </Link>
           <ChevronRight size={12} />
-          <span className="text-ink">{topic.name}</span>
+          <span className="text-ink">{topicLabel(topic)}</span>
         </nav>
 
         <div className="mb-10 rounded-2xl bg-forest text-cream p-8 md:p-10 relative overflow-hidden ring-1 ring-forest-deep/30">
@@ -84,11 +85,11 @@ export default async function TopicDetail({
               </Badge>
             )}
             <h1 className="serif text-4xl md:text-5xl text-cream mb-3 leading-tight">
-              {topic.name}
+              {topicLabel(topic)}
             </h1>
-            {topic.description && (
+            {(topic.tagline || topic.description) && (
               <p className="serif text-lg md:text-xl text-cream/85 leading-snug">
-                {topic.description}
+                {topic.tagline || topic.description}
               </p>
             )}
             <div className="mt-6 flex items-center gap-4 text-sm text-cream/80">
@@ -106,7 +107,7 @@ export default async function TopicDetail({
         {relatedSeries.length > 0 && (
           <section className="mb-10">
             <h2 className="serif text-2xl text-ink mb-4">
-              Featured series in {topic.name}
+              Featured series in {topicLabel(topic)}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {relatedSeries.map((s) => (

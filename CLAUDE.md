@@ -78,6 +78,13 @@ Admin: `/admin`, `/admin/content`, `/admin/content/new`, `/admin/content/[id]/ed
 - **`/series/[slug]`** — `SeriesPlaylist` client component: main embedded player at top, sticky right-rail playlist with per-episode filter input, progress bar, played-state tracking in `localStorage`. Clicking an episode swaps the iframe `src` in place without navigation; "Up next" jumps to the next episode and smooth-scrolls back to the player. Theater mode in the same fixed-overlay pattern.
 - **`/topics/[slug]`** — `TopicFilters` client component: multi-select chip filters for Beginner-Friendly, level, content type, and per-speaker (collapsed past 8 speakers). Disabled chips when a filter would produce zero results. Forest-green hero with gold radial accent.
 
+### New-Muslim-first redesign (2026-05-25)
+
+- **Hand-picked Home featured rail.** Migration `maktabah_featured_and_friendly_labels` adds `content_items.is_home_featured` + `home_featured_order`. Currently set on 7 rows (Seerah, Makkah Live, Juz Amma Alafasy, Get to Know Allah, Jannah, Bayyinah 50%, How to Pray). The Home page renders them in a bento grid (1 large + 6 small) via `fetchFeaturedHomeContent()` and `FeaturedContentCard`.
+- **Curated "Start Here: A New Muslim Roadmap" series.** Defined in `src/lib/curated.ts` as a 10-step path (Islam 101 → Shahada → 5 Pillars → Knowing Allah → The Prophet ﷺ → How to Pray → Wudu → Juz Amma → Halal & Haram → Your First Ramadan). Lives at `/series/start-here-new-muslim` via the `CuratedSeriesPage` renderer (`src/app/series/[slug]/curated-page.tsx`). The episodes are overlaid on existing `content_items` by slug — no duplicate rows are created and no other series memberships are mutated. A forest-green promo card on the Home page links into it.
+- **Friendlier topic labels & 8 buckets.** `topics` gains `display_name` and `tagline` columns. Each of the 15 seeded topics now has a new-Muslim-friendly display name (e.g. "Aqeedah" → "Knowing Allah", "Hadiths" → "Words of the Prophet ﷺ", "Ibadah" → "How to Worship") and a one-line tagline. Topics group into 8 canonical buckets ordered for navigation flow: **Start Here · The Qur'an · The Prophet ﷺ · Worship · Belief & Faith · Family Life · Daily Life · Going Deeper** (`CATEGORY_GROUP_ORDER` in `lib/types.ts`). `topicLabel()` helper resolves display vs legacy name. The Topics directory page (`/topics`) renders the buckets in this order with topic taglines under each.
+- **Slug normalization.** The Arabic ligature `ﷺ` in slugs was URL-unsafe; rows have been rewritten to use `-saw-` (e.g. `seerah-of-the-prophet-muhammad-saw-complete-series-56`).
+
 ### YouTube playlist expansion (2026-05-24)
 
 `src/lib/youtube.ts` exposes `fetchPlaylistItems(playlistId, { fallbackTitle, max })` and `isPlaylistId(s)`.
