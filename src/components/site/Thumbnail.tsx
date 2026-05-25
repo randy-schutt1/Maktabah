@@ -24,17 +24,29 @@ type Props = {
  * the same visual — never a flash of blank grey.
  */
 export function Thumbnail({ src, alt = "", seed, caption, className, bare }: Props) {
+  const [currentSrc, setCurrentSrc] = useState(src);
   const [failed, setFailed] = useState(!src);
   
   // React dynamic src update fix: reset failed state when the src changes
   useEffect(() => {
+    setCurrentSrc(src);
     setFailed(!src);
   }, [src]);
 
   const palette = useMemo(() => paletteFor(seed || alt || ""), [seed, alt]);
   const text = caption ?? initialsFrom(seed || alt || "");
 
-  if (failed || !src) {
+  function handleImageError() {
+    if (currentSrc && currentSrc.includes("maxresdefault.jpg")) {
+      setCurrentSrc(currentSrc.replace("maxresdefault.jpg", "hqdefault.jpg"));
+    } else if (currentSrc && currentSrc.includes("sddefault.jpg")) {
+      setCurrentSrc(currentSrc.replace("sddefault.jpg", "hqdefault.jpg"));
+    } else {
+      setFailed(true);
+    }
+  }
+
+  if (failed || !currentSrc) {
     return (
       <div
         className={cn(
@@ -57,9 +69,9 @@ export function Thumbnail({ src, alt = "", seed, caption, className, bare }: Pro
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={currentSrc}
       alt={alt}
-      onError={() => setFailed(true)}
+      onError={handleImageError}
       className={cn("h-full w-full object-cover", className)}
       loading="lazy"
     />

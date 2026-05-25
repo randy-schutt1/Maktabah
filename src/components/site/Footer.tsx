@@ -25,6 +25,7 @@ const cols = [
   {
     title: "Support",
     links: [
+      { label: "Support Us", href: "/donate" },
       { label: "Suggest a Resource", href: "/suggest" },
       { label: "Report an Issue", href: "/report" },
       { label: "Contact", href: "/contact" },

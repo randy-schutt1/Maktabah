@@ -176,9 +176,6 @@ export default async function Home() {
                 </div>
               </div>
               <div className="flex items-center gap-3 flex-shrink-0">
-                <span className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream/10 text-cream/85 text-xs">
-                  <BookOpen size={12} /> {roadmap.episodes.length} steps
-                </span>
                 <span className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-cream text-forest-deep font-semibold hover:bg-cream/90 transition shadow-sm cursor-pointer">
                   Begin your journey <ArrowRight size={16} />
                 </span>

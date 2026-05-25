@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import {
   PlayCircle,
@@ -10,10 +10,13 @@ import {
   Maximize2,
   Minimize2,
   ListVideo,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Thumbnail } from "./Thumbnail";
 import { fmtDuration, fmtDurationHuman } from "@/lib/utils";
+import { getSupabase } from "@/lib/supabase";
 
 export type PlaylistEpisode = {
   id: string;
@@ -41,6 +44,61 @@ export function SeriesPlaylist({
   const [activeId, setActiveId] = useState<string>(episodes[0]?.id || "");
   const [filter, setFilter] = useState("");
   const [theater, setTheater] = useState(false);
+
+  // Like/Dislike rating state for currently selected video
+  const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
+  const [isVoting, setIsVoting] = useState(false);
+
+  // Load vote status and register views on client mount or video switch
+  useEffect(() => {
+    if (!activeId) return;
+
+    // Load initial vote from localStorage
+    const savedVote = localStorage.getItem(`maktabah_vote_${activeId}`);
+    if (savedVote === "like" || savedVote === "dislike") {
+      setUserVote(savedVote);
+    } else {
+      setUserVote(null);
+    }
+
+    // Register view once per session per content item
+    const alreadyViewed = sessionStorage.getItem(`maktabah_view_${activeId}`);
+    if (!alreadyViewed) {
+      const sb = getSupabase();
+      sb.from("content_view_events")
+        .insert({
+          content_item_id: activeId,
+          event_type: "view",
+        })
+        .then(({ error }) => {
+          if (!error) {
+            sessionStorage.setItem(`maktabah_view_${activeId}`, "true");
+          }
+        });
+    }
+  }, [activeId]);
+
+  async function handleVote(type: "like" | "dislike") {
+    if (userVote || isVoting || !activeId) return;
+    setIsVoting(true);
+    try {
+      const sb = getSupabase();
+      const { error } = await sb.from("content_view_events").insert({
+        content_item_id: activeId,
+        event_type: type,
+      });
+      if (!error) {
+        localStorage.setItem(`maktabah_vote_${activeId}`, type);
+        setUserVote(type);
+      } else {
+        console.error("Error logging vote:", error.message);
+      }
+    } catch (err) {
+      console.error("Voting system error:", err);
+    } finally {
+      setIsVoting(false);
+    }
+  }
 
   const active = useMemo(
     () => episodes.find((e) => e.id === activeId) || episodes[0],
@@ -188,13 +246,48 @@ export function SeriesPlaylist({
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3 items-center">
             <Link
               href={`/content/${active.slug}`}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-line-strong bg-card text-ink text-sm font-medium hover:border-forest/30 hover:text-forest transition"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-line-strong bg-card text-ink text-sm font-medium hover:border-forest/30 hover:text-forest transition cursor-pointer active:scale-95"
             >
               <ExternalLink size={14} /> Open lecture page
             </Link>
+
+            {/* Like/Dislike ratings panel */}
+            <div className="flex items-center gap-1 border border-line-strong bg-card rounded-md p-1 h-10">
+              <button
+                onClick={() => handleVote("like")}
+                disabled={userVote !== null || isVoting}
+                className={`flex items-center justify-center gap-2 px-3.5 h-full rounded text-xs font-semibold transition cursor-pointer ${
+                  userVote === "like"
+                    ? "bg-forest-faint text-forest border border-forest/15"
+                    : userVote === "dislike"
+                    ? "text-ink-muted/40 cursor-not-allowed"
+                    : "text-ink hover:text-forest hover:bg-forest-faint/30 active:scale-95"
+                }`}
+                title={userVote ? "You already voted" : "Helpful / Beneficial"}
+              >
+                <ThumbsUp size={13} className={userVote === "like" ? "fill-forest" : ""} />
+                <span>Beneficial</span>
+              </button>
+              <div className="w-[1px] h-4 bg-line-strong" />
+              <button
+                onClick={() => handleVote("dislike")}
+                disabled={userVote !== null || isVoting}
+                className={`flex items-center justify-center gap-2 px-2.5 h-full rounded text-xs font-semibold transition cursor-pointer ${
+                  userVote === "dislike"
+                    ? "bg-rose-50 text-rose border border-rose/20"
+                    : userVote === "like"
+                    ? "text-ink-muted/40 cursor-not-allowed"
+                    : "text-ink-muted hover:text-rose hover:bg-rose-50/50 active:scale-95"
+                }`}
+                title={userVote ? "You already voted" : "Not helpful / Unclear"}
+              >
+                <ThumbsDown size={13} className={userVote === "dislike" ? "fill-rose" : ""} />
+              </button>
+            </div>
+
             <button
               onClick={playNext}
               disabled={
@@ -202,7 +295,7 @@ export function SeriesPlaylist({
                 episodes.findIndex((e) => e.id === active.id) ===
                   episodes.length - 1
               }
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-line-strong bg-card text-ink text-sm font-medium hover:border-forest/30 hover:text-forest disabled:opacity-40 disabled:pointer-events-none transition"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-line-strong bg-card text-ink text-sm font-medium hover:border-forest/30 hover:text-forest disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
             >
               Up next →
             </button>

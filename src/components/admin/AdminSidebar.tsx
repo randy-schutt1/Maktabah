@@ -35,6 +35,7 @@ function sections(counts: SidebarCounts): { title: string; items: { label: strin
       title: "Overview",
       items: [
         { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+        { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
         { label: "All Content", href: "/admin/content", icon: Files },
       ],
     },

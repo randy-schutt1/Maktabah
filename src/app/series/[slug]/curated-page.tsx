@@ -106,9 +106,6 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
                 <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
                   <Languages size={11} /> {series.language}
                 </Badge>
-                <Badge tone="gold" className="bg-gold/85 border-gold text-white">
-                  <Layers size={11} /> {episodes.length} steps
-                </Badge>
                 {totalSeconds > 0 && (
                   <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
                     <Clock size={11} /> {fmtDurationHuman(totalSeconds)}

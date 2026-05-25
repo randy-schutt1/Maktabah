@@ -13,6 +13,7 @@ const nav = [
   { label: "Series", href: "/series" },
   { label: "About", href: "/about" },
   { label: "Suggest a Resource", href: "/suggest" },
+  { label: "Support Us", href: "/donate" },
 ];
 
 export function Header() {
