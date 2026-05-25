@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Clock, Youtube } from "lucide-react";
+import { BadgeCheck, Play, Globe, BookOpen, FileText, Tv, Mic, BarChart2, Youtube, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Thumbnail } from "./Thumbnail";
 import { fmtDurationHuman } from "@/lib/utils";
 
 export type ResultRowItem = {
@@ -19,53 +20,118 @@ export type ResultRowItem = {
 export function ResultRow({ item }: { item: ResultRowItem }) {
   const topics = Array.from(new Set(item.topics || []));
 
+  function getFormatIcon(type: string | null | undefined) {
+    const t = type?.toLowerCase() || "";
+    if (t.includes("course") || t.includes("series")) return BookOpen;
+    if (t.includes("khutbah")) return Mic;
+    if (t.includes("reminder")) return FileText;
+    return Tv;
+  }
+
+
+  const FormatIcon = getFormatIcon(item.content_type);
+
   return (
     <Link
       href={`/content/${item.slug}`}
-      className="group flex gap-4 rounded-xl border border-line bg-card overflow-hidden p-3 hover:shadow-md hover:border-forest/20 transition-all"
+      className="group flex flex-col sm:flex-row gap-5 rounded-2xl border border-line bg-card overflow-hidden p-4 hover:shadow-lg hover:border-forest/20 transition-all active:scale-[0.99] w-full relative"
     >
-      <div className="relative aspect-video w-56 flex-shrink-0 rounded-lg bg-cream-2 overflow-hidden">
-        {item.thumbnail_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.thumbnail_url}
-            alt=""
-            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
+      {/* Thumbnail Left */}
+      <div className="relative aspect-video w-full sm:w-48 md:w-56 flex-shrink-0 rounded-xl bg-cream-2 overflow-hidden border border-line shadow-sm">
+        <Thumbnail
+          src={item.thumbnail_url}
+          alt={item.title}
+          seed={item.slug}
+          className="group-hover:scale-105 transition-transform duration-500"
+        />
+        
+        {/* Content Type badge top left */}
+        {item.content_type && (
+          <div className="absolute top-2 left-2">
+            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-ink/80 backdrop-blur text-cream uppercase tracking-wider">
+              {item.content_type}
+            </span>
+          </div>
         )}
+        
+        {/* Duration bottom right */}
         {item.duration_seconds && (
-          <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded bg-ink/80 px-1.5 py-0.5 text-[11px] text-cream font-medium">
-            <Clock size={10} /> {fmtDurationHuman(item.duration_seconds)}
+          <div className="absolute bottom-2 right-2 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] text-cream font-medium">
+            {fmtDurationHuman(item.duration_seconds).replace("hours", "h").replace("mins", "m")}
           </div>
         )}
       </div>
-      <div className="flex-1 min-w-0 py-1">
-        <div className="font-medium text-ink leading-snug group-hover:text-forest line-clamp-2">
-          {item.title}
+
+      {/* Details Right */}
+      <div className="flex-1 min-w-0 py-0.5 flex flex-col justify-between">
+        <div>
+          <h3 className="serif text-base font-bold text-forest group-hover:text-forest-deep transition leading-snug line-clamp-1 mb-1">
+            {item.title}
+          </h3>
+          
+          {item.speaker_name && (
+            <div className="flex items-center gap-1 text-xs font-semibold text-ink-muted mb-2 leading-none">
+              <span>{item.speaker_name}</span>
+              <BadgeCheck size={13} className="text-forest shrink-0" />
+            </div>
+          )}
+
+          {/* Meta capsules list */}
+          <div className="flex flex-wrap items-center gap-3 text-[10px] text-ink-faint leading-none mb-3 font-semibold">
+            {item.content_type && (
+              <span className="flex items-center gap-1">
+                <FormatIcon size={11} className="shrink-0" />
+                <span>{item.content_type}</span>
+              </span>
+            )}
+            {item.level && (
+              <span className="flex items-center gap-1 border-l border-line/60 pl-3">
+                <BarChart2 size={11} className="shrink-0" />
+                <span>{item.level}</span>
+              </span>
+            )}
+            {item.source_platform && (
+              <span className="flex items-center gap-1 border-l border-line/60 pl-3">
+                <Globe size={11} className="shrink-0" />
+                <span>{item.source_platform}</span>
+              </span>
+            )}
+          </div>
+          
+          {/* Topic Tags */}
+          {topics.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {topics.slice(0, 3).map((t) => (
+                <Badge key={t} tone="outline" className="bg-paper text-ink-muted text-[9px] py-0 px-2 rounded-full font-medium">
+                  {t}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {item.description && (
+            <p className="text-xs text-ink-muted leading-relaxed line-clamp-2 font-medium mb-1">
+              {item.description}
+            </p>
+          )}
         </div>
-        {item.speaker_name && (
-          <div className="mt-1 text-sm text-ink-muted">{item.speaker_name}</div>
-        )}
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {item.content_type && <Badge tone="green">{item.content_type}</Badge>}
-          {item.level && <Badge tone="gray">{item.level}</Badge>}
-          {topics.slice(0, 3).map((t) => (
-            <Badge key={t} tone="outline">
-              {t}
-            </Badge>
-          ))}
+
+        {/* Bottom Play bar */}
+        <div className="flex items-center justify-between mt-3 pt-2 border-t border-line/50 text-xs font-semibold text-forest mt-auto">
+          <span className="flex items-center gap-1">
+            <Play size={11} fill="currentColor" />
+            <span>Open lecture page</span>
+          </span>
+          {item.source_platform === "YouTube" ? (
+            <span className="text-[10px] text-red-600 font-bold flex items-center gap-1 shrink-0 bg-red-50 border border-red-200/30 px-1.5 py-0.5 rounded">
+              <Youtube size={11} className="text-red-600 shrink-0" />
+              <span>YouTube</span>
+            </span>
+          ) : (
+            <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+          )}
         </div>
-        {item.description && (
-          <p className="mt-2 text-sm text-ink-muted line-clamp-2">{item.description}</p>
-        )}
       </div>
-      {item.source_platform === "YouTube" && (
-        <div className="flex items-center pr-3">
-          <Badge tone="rose" className="bg-rose-50">
-            <Youtube size={11} /> YouTube
-          </Badge>
-        </div>
-      )}
     </Link>
   );
 }

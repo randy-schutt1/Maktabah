@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PlayCircle, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Thumbnail } from "./Thumbnail";
 import { fmtDuration } from "@/lib/utils";
 
 export type ContentCardData = {
@@ -21,14 +22,12 @@ export function ContentCard({ item }: { item: ContentCardData }) {
       className="group rounded-xl border border-line bg-card overflow-hidden hover:shadow-md transition-all"
     >
       <div className="relative aspect-video bg-cream-2 overflow-hidden">
-        {item.thumbnail_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.thumbnail_url}
-            alt=""
-            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        )}
+        <Thumbnail
+          src={item.thumbnail_url}
+          alt={item.title}
+          seed={item.slug}
+          className="group-hover:scale-105 transition-transform duration-300"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent opacity-0 group-hover:opacity-100 transition" />
         <div className="absolute top-2 left-2 flex gap-1">
           {item.content_type && (

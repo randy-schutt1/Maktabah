@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PlayCircle, Layers } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Thumbnail } from "./Thumbnail";
 import { fmtDuration } from "@/lib/utils";
 
 export type FeaturedTile = {
@@ -34,14 +35,12 @@ export function FeaturedContentCard({
       }`}
     >
       <div className={`relative ${large ? "aspect-[16/10]" : "aspect-video"} bg-cream-2 overflow-hidden`}>
-        {item.thumbnail_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.thumbnail_url}
-            alt=""
-            className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        )}
+        <Thumbnail
+          src={item.thumbnail_url}
+          alt={item.title}
+          seed={item.slug}
+          className="group-hover:scale-105 transition-transform duration-500"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {item.eyebrow && (

@@ -1,23 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ChevronRight,
-  Clock,
-  Layers,
-  Languages,
-  BadgeCheck,
-} from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
-import { Badge } from "@/components/ui/Badge";
-import { SeriesPlaylist, type PlaylistEpisode } from "@/components/site/SeriesPlaylist";
+import { SeriesDetailLayout } from "@/components/site/SeriesDetailLayout";
 import {
   fetchSeriesBySlug,
   fetchContent,
   speakersByIds,
 } from "@/lib/queries";
 import { getSupabase } from "@/lib/supabase";
-import { fmtDurationHuman } from "@/lib/utils";
 import type { Speaker } from "@/lib/types";
 import { fetchPlaylistItems, isPlaylistId, type PlaylistVideo } from "@/lib/youtube";
 import { getCuratedSeries } from "@/lib/curated";
@@ -95,7 +87,7 @@ export default async function SeriesDetail({
     speakerMap.get(playlistSource?.speaker_id || "")?.name ||
     speakerMap.get(items[0]?.speaker_id || "")?.name;
 
-  const episodes: PlaylistEpisode[] =
+  const episodes =
     dynamicVideos.length > 0
       ? dynamicVideos.map((v) => ({
           id: v.id,
@@ -124,15 +116,13 @@ export default async function SeriesDetail({
           content_type: i.content_type,
         }));
 
-  // Unique speakers featured in this series
-  const featuredSpeakers = Array.from(
-    new Map(
-      items
-        .map((i) => speakerMap.get(i.speaker_id || ""))
-        .filter(Boolean)
-        .map((sp) => [(sp as Speaker).id, sp as Speaker])
-    ).values()
-  );
+  const recommendations = otherSeries.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    title: s.title,
+    thumbnail_url: s.thumbnail_url,
+    speaker_name: otherSpeakers.get((s as { speaker_id: string | null }).speaker_id || "")?.name || "Multiple Speakers",
+  }));
 
   return (
     <SiteShell>
@@ -144,103 +134,6 @@ export default async function SeriesDetail({
           <ChevronRight size={12} />
           <span className="text-ink truncate">{series.title}</span>
         </nav>
-
-        {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-forest text-cream mb-8 ring-1 ring-forest-deep/30">
-          {series.thumbnail_url && (
-            <div
-              className="absolute inset-0 opacity-25"
-              style={{
-                backgroundImage: `url(${series.thumbnail_url})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-              aria-hidden
-            />
-          )}
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-forest-deep via-forest-deep/95 to-forest"
-            aria-hidden
-          />
-          <div className="relative p-8 md:p-10 flex flex-col lg:flex-row gap-8 items-start">
-            {series.thumbnail_url && (
-              <div className="hidden lg:block w-56 aspect-video rounded-xl overflow-hidden flex-shrink-0 ring-2 ring-cream/15 shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={series.thumbnail_url}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <Badge tone="gold" className="bg-cream/15 text-cream border-cream/20 mb-3">
-                Curated Series
-              </Badge>
-              <h1 className="serif text-4xl md:text-5xl text-cream leading-tight mb-3">
-                {series.title}
-              </h1>
-              {speaker && (
-                <Link
-                  href={`/speakers/${speaker.slug}`}
-                  className="inline-flex items-center gap-2 text-cream/85 hover:text-cream"
-                >
-                  {speaker.avatar_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={speaker.avatar_url}
-                      alt=""
-                      className="h-6 w-6 rounded-full ring-2 ring-cream/20"
-                    />
-                  )}
-                  <span className="font-medium">{speaker.name}</span>
-                  {speaker.status_label === "institution_verified" && (
-                    <BadgeCheck size={13} className="text-cream" />
-                  )}
-                </Link>
-              )}
-              {series.description && (
-                <p className="serif text-lg md:text-xl text-cream/85 leading-snug mt-4 max-w-2xl">
-                  {series.description}
-                </p>
-              )}
-              <div className="mt-5 flex flex-wrap gap-2">
-                {series.level && (
-                  <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
-                    {series.level}
-                  </Badge>
-                )}
-                {series.language && (
-                  <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
-                    <Languages size={11} /> {series.language}
-                  </Badge>
-                )}
-                <Badge tone="gold" className="bg-gold/85 border-gold text-white">
-                  <Layers size={11} /> {episodes.length} episodes
-                </Badge>
-                {series.estimated_total_duration_seconds && (
-                  <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
-                    <Clock size={11} />{" "}
-                    {fmtDurationHuman(series.estimated_total_duration_seconds)}
-                  </Badge>
-                )}
-                {featuredSpeakers.length > 1 && (
-                  <Badge tone="ink" className="bg-cream/15 text-cream border-cream/20">
-                    {featuredSpeakers.length} speakers featured
-                  </Badge>
-                )}
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="#series-player"
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-cream text-forest-deep font-medium hover:bg-cream/90 transition shadow-sm"
-                >
-                  Start with Episode 1 →
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
 
         {/* Playlist source banner */}
         {playlistSource_mode && (
@@ -289,96 +182,13 @@ export default async function SeriesDetail({
           </div>
         )}
 
-        {/* Interactive Playlist */}
-        <SeriesPlaylist
-          seriesTitle={series.title}
+        {/* Premium Layout */}
+        <SeriesDetailLayout
+          series={series}
+          speaker={speaker}
           episodes={episodes}
+          recommendations={recommendations}
         />
-
-        {/* Related */}
-        {(otherSeries.length > 0 || featuredSpeakers.length > 0) && (
-          <section className="mt-14 grid lg:grid-cols-2 gap-5">
-            {otherSeries.length > 0 && (
-              <div className="rounded-xl border border-line bg-card p-5">
-                <div className="text-xs uppercase tracking-wider text-ink-faint mb-3">
-                  You might also like
-                </div>
-                <ul className="space-y-3">
-                  {otherSeries.map((s) => {
-                    const o = s as {
-                      id: string;
-                      slug: string;
-                      title: string;
-                      thumbnail_url: string | null;
-                      speaker_id: string | null;
-                    };
-                    return (
-                      <li key={o.id}>
-                        <Link
-                          href={`/series/${o.slug}`}
-                          className="flex items-center gap-3 group"
-                        >
-                          {o.thumbnail_url && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={o.thumbnail_url}
-                              alt=""
-                              className="h-14 w-24 object-cover rounded-md"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="text-sm font-medium text-ink group-hover:text-forest line-clamp-1">
-                              {o.title}
-                            </div>
-                            <div className="text-xs text-ink-muted">
-                              {otherSpeakers.get(o.speaker_id || "")?.name}
-                            </div>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-            {featuredSpeakers.length > 0 && (
-              <div className="rounded-xl border border-line bg-card p-5">
-                <div className="text-xs uppercase tracking-wider text-ink-faint mb-3">
-                  Speakers in this series
-                </div>
-                <ul className="space-y-3">
-                  {featuredSpeakers.map((sp) => (
-                    <li key={sp.id}>
-                      <Link
-                        href={`/speakers/${sp.slug}`}
-                        className="flex items-center gap-3 group"
-                      >
-                        <div className="h-10 w-10 rounded-full bg-cream-2 overflow-hidden">
-                          {sp.avatar_url && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={sp.avatar_url}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-sm font-medium text-ink group-hover:text-forest line-clamp-1">
-                            {sp.name}
-                          </div>
-                          <div className="text-xs text-ink-muted">
-                            {sp.short_role}
-                          </div>
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
-        )}
       </Container>
     </SiteShell>
   );

@@ -127,20 +127,6 @@ export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
           </div>
         </div>
 
-        {/* Curated source banner */}
-        <div className="mb-4 rounded-lg px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-gold-faint text-gold border-gold/30">
-          <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            <span>
-              A hand-authored learning path — each step links to a vetted lecture from the Maktabah
-              library.
-            </span>
-          </div>
-          <Link href="/topics/new-muslim" className="underline hover:opacity-80">
-            See all new-Muslim content →
-          </Link>
-        </div>
-
         <SeriesPlaylist
           seriesTitle={series.title}
           episodes={episodes}

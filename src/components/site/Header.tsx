@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X } from "lucide-react";
+import { Menu, Search, X, User } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
@@ -35,16 +35,19 @@ export function Header() {
                 key={n.href}
                 href={n.href}
                 className={cn(
-                  "text-ink-muted hover:text-ink transition",
-                  active && "text-ink font-medium"
+                  "text-ink-muted hover:text-ink transition relative py-1.5",
+                  active && "text-ink font-semibold"
                 )}
               >
                 {n.label}
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-forest rounded-full" />
+                )}
               </Link>
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Link
             href="/search"
             aria-label="Search"
@@ -53,6 +56,15 @@ export function Header() {
           >
             <Search size={18} />
           </Link>
+          
+          <button
+            type="button"
+            className="hidden md:flex items-center gap-2 h-10 px-4 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition shadow-sm active:scale-95 cursor-pointer"
+          >
+            <User size={15} />
+            <span>Sign in</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -83,6 +95,13 @@ export function Header() {
                 </Link>
               );
             })}
+            <button
+              type="button"
+              className="mt-2 w-full flex items-center justify-center gap-2 h-10 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition active:scale-95 cursor-pointer"
+            >
+              <User size={15} />
+              <span>Sign in</span>
+            </button>
           </div>
         </nav>
       )}

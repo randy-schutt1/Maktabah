@@ -117,54 +117,67 @@ export async function fetchPlaylistItems(
   }
 
   try {
-    const pageSize = Math.min(opts.max ?? 50, 50);
-    const url = new URL(`${API_BASE}/playlistItems`);
-    url.searchParams.set("part", "snippet,contentDetails");
-    url.searchParams.set("playlistId", playlistId);
-    url.searchParams.set("maxResults", String(pageSize));
-    url.searchParams.set("key", key);
+    let videos: PlaylistVideo[] = [];
+    let nextPageToken: string | undefined = undefined;
+    const maxResultsNeeded = opts.max ?? 300; // Cap at 300 videos to be safe and fast
 
-    const res = await fetch(url.toString(), {
-      next: { revalidate: REVALIDATE_SECONDS, tags: [`yt-playlist:${playlistId}`] },
-    });
+    do {
+      const url = new URL(`${API_BASE}/playlistItems`);
+      url.searchParams.set("part", "snippet,contentDetails");
+      url.searchParams.set("playlistId", playlistId);
+      url.searchParams.set("maxResults", "50");
+      url.searchParams.set("key", key);
+      if (nextPageToken) {
+        url.searchParams.set("pageToken", nextPageToken);
+      }
 
-    if (!res.ok) {
-      const body = await res.text();
-      console.warn(`[youtube] playlistItems ${res.status}: ${body.slice(0, 200)}`);
-      return {
-        playlist_id: playlistId,
-        videos: mockPlaylist(playlistId, opts.fallbackTitle || "Curated Series"),
-        source: "mock",
-        error: `YouTube API ${res.status}`,
-      };
-    }
-    const data = (await res.json()) as YouTubePlaylistResponse;
-
-    const videos: PlaylistVideo[] = (data.items || [])
-      .filter((it) => it.snippet?.resourceId?.videoId)
-      .map((it) => {
-        const videoId = it.snippet!.resourceId!.videoId as string;
-        const sn = it.snippet!;
-        const thumb =
-          sn.thumbnails?.maxres?.url ||
-          sn.thumbnails?.standard?.url ||
-          sn.thumbnails?.high?.url ||
-          sn.thumbnails?.medium?.url ||
-          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-        return {
-          id: `${playlistId}:${videoId}`,
-          video_id: videoId,
-          title: sn.title || `Video ${sn.position! + 1}`,
-          description: sn.description || null,
-          thumbnail_url: thumb,
-          channel_title: sn.videoOwnerChannelTitle || sn.channelTitle || null,
-          position: sn.position ?? 0,
-          embed_url: `https://www.youtube.com/embed/${videoId}`,
-          source_url: `https://www.youtube.com/watch?v=${videoId}&list=${playlistId}`,
-          duration_seconds: null, // would need a separate videos.list call to get this
-          is_mock: false,
-        };
+      const res = await fetch(url.toString(), {
+        next: { revalidate: REVALIDATE_SECONDS, tags: [`yt-playlist:${playlistId}`] },
       });
+
+      if (!res.ok) {
+        const body = await res.text();
+        console.warn(`[youtube] playlistItems ${res.status}: ${body.slice(0, 200)}`);
+        if (videos.length > 0) break; // Return whatever pages we successfully got
+
+        return {
+          playlist_id: playlistId,
+          videos: mockPlaylist(playlistId, opts.fallbackTitle || "Curated Series"),
+          source: "mock",
+          error: `YouTube API ${res.status}: ${body}`,
+        };
+      }
+
+      const data = (await res.json()) as YouTubePlaylistResponse;
+      const pageVideos: PlaylistVideo[] = (data.items || [])
+        .filter((it) => it.snippet?.resourceId?.videoId)
+        .map((it) => {
+          const videoId = it.snippet!.resourceId!.videoId as string;
+          const sn = it.snippet!;
+          const thumb =
+            sn.thumbnails?.maxres?.url ||
+            sn.thumbnails?.standard?.url ||
+            sn.thumbnails?.high?.url ||
+            sn.thumbnails?.medium?.url ||
+            `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+          return {
+            id: `${playlistId}:${videoId}`,
+            video_id: videoId,
+            title: sn.title || `Video ${sn.position! + 1}`,
+            description: sn.description || null,
+            thumbnail_url: thumb,
+            channel_title: sn.videoOwnerChannelTitle || sn.channelTitle || null,
+            position: sn.position ?? 0,
+            embed_url: `https://www.youtube.com/embed/${videoId}`,
+            source_url: `https://www.youtube.com/watch?v=${videoId}&list=${playlistId}`,
+            duration_seconds: null,
+            is_mock: false,
+          };
+        });
+
+      videos = [...videos, ...pageVideos];
+      nextPageToken = data.nextPageToken;
+    } while (nextPageToken && videos.length < maxResultsNeeded);
 
     return {
       playlist_id: playlistId,
@@ -264,6 +277,77 @@ export async function resolveYouTubeThumbnail(videoId: string, preferred: string
 
   return null;
 }
+
+export function extractYouTubeChannelIdOrHandle(input: string): { id?: string; handle?: string } | null {
+  if (!input) return null;
+  try {
+    // If it's a URL
+    if (input.includes("youtube.com") || input.includes("youtu.be")) {
+      const url = new URL(input);
+      const pathname = url.pathname;
+      if (pathname.includes("/channel/")) {
+        const id = pathname.split("/channel/")[1]?.split("/")[0];
+        if (id) return { id };
+      }
+      if (pathname.includes("/@")) {
+        const handle = pathname.split("/@")[1]?.split("/")[0];
+        if (handle) return { handle: `@${handle}` };
+      }
+      // handle simple handles that might have been typed as path, e.g. youtube.com/@UstadhWael
+      if (pathname.startsWith("/@")) {
+        const handle = pathname.split("/")[1];
+        if (handle) return { handle };
+      }
+    }
+  } catch {
+    // fallback if it's just raw string
+  }
+  
+  if (input.startsWith("UC") && input.length === 24) return { id: input };
+  if (input.startsWith("@")) return { handle: input };
+  
+  return null;
+}
+
+export async function fetchChannelAvatar(channelUrlOrInput: string): Promise<string | null> {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return null;
+
+  const extracted = extractYouTubeChannelIdOrHandle(channelUrlOrInput);
+  if (!extracted) return null;
+
+  try {
+    const url = new URL(`${API_BASE}/channels`);
+    url.searchParams.set("part", "snippet");
+    url.searchParams.set("key", key);
+    
+    if (extracted.id) {
+      url.searchParams.set("id", extracted.id);
+    } else if (extracted.handle) {
+      url.searchParams.set("forHandle", extracted.handle);
+    } else {
+      return null;
+    }
+
+    const res = await fetch(url.toString(), {
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    const item = data.items?.[0];
+    const thumb = 
+      item?.snippet?.thumbnails?.high?.url || 
+      item?.snippet?.thumbnails?.medium?.url || 
+      item?.snippet?.thumbnails?.default?.url;
+      
+    return thumb || null;
+  } catch (err) {
+    console.warn("[youtube] channel avatar fetch error", err);
+    return null;
+  }
+}
+
 
 async function fetchUsableImage(url: string): Promise<{ bytes: ArrayBuffer; contentType: string } | null> {
   const res = await fetch(url, { cache: "no-store" });
@@ -407,6 +491,7 @@ function mockThumbnail(n: number, title: string, hex: string): string {
 // Minimal type for the YouTube Data API v3 playlistItems response
 // ────────────────────────────────────────────────────────────
 type YouTubePlaylistResponse = {
+  nextPageToken?: string;
   items?: Array<{
     snippet?: {
       title?: string;

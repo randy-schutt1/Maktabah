@@ -1,0 +1,200 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { getSupabase } from "./supabase";
+import { ADMIN_COOKIE, verifyCookieValue } from "./auth";
+import { slugify } from "./utils";
+
+async function requireAdmin() {
+  const jar = await cookies();
+  if (!verifyCookieValue(jar.get(ADMIN_COOKIE)?.value)) {
+    redirect("/admin/login");
+  }
+}
+
+function stringOrNull(v: FormDataEntryValue | null): string | null {
+  const s = (v ?? "").toString().trim();
+  return s.length ? s : null;
+}
+
+function parseTagList(v: FormDataEntryValue | null): string[] {
+  return (v ?? "")
+    .toString()
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// ─── Topics ──────────────────────────────────────────────────
+
+export async function upsertTopic(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const name = stringOrNull(formData.get("name"));
+  if (!name) throw new Error("Topic name is required");
+  const payload = {
+    name,
+    slug: stringOrNull(formData.get("slug")) || slugify(name),
+    display_name: stringOrNull(formData.get("display_name")),
+    tagline: stringOrNull(formData.get("tagline")),
+    description: stringOrNull(formData.get("description")),
+    category_group: stringOrNull(formData.get("category_group")),
+    icon: stringOrNull(formData.get("icon")) || "BookOpen",
+    beginner_friendly: formData.get("beginner_friendly") === "on",
+    is_featured: formData.get("is_featured") === "on",
+    is_active: true,
+  };
+
+  const sb = getSupabase();
+  if (id) {
+    await sb.from("topics").update(payload).eq("id", id);
+  } else {
+    await sb.from("topics").insert(payload);
+  }
+  revalidatePath("/admin/topics");
+  revalidatePath("/topics");
+  redirect("/admin/topics");
+}
+
+export async function deleteTopic(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  await sb.from("topics").delete().eq("id", id);
+  revalidatePath("/admin/topics");
+  revalidatePath("/topics");
+}
+
+// ─── Speakers ────────────────────────────────────────────────
+
+export async function upsertSpeaker(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const name = stringOrNull(formData.get("name"));
+  if (!name) throw new Error("Speaker name is required");
+  const payload = {
+    name,
+    slug: stringOrNull(formData.get("slug")) || slugify(name),
+    short_role: stringOrNull(formData.get("short_role")),
+    bio: stringOrNull(formData.get("bio")),
+    affiliation: stringOrNull(formData.get("affiliation")),
+    primary_language: stringOrNull(formData.get("primary_language")) || "English",
+    avatar_url:
+      stringOrNull(formData.get("avatar_url")) ||
+      `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name)}&backgroundColor=1b4332&textColor=ffffff`,
+    official_website_url: stringOrNull(formData.get("official_website_url")),
+    official_youtube_url: stringOrNull(formData.get("official_youtube_url")),
+    status_label: stringOrNull(formData.get("status_label")) || "manually_reviewed",
+    topics: parseTagList(formData.get("topics")),
+    is_active: true,
+  };
+
+  const sb = getSupabase();
+  if (id) {
+    await sb.from("speakers").update(payload).eq("id", id);
+  } else {
+    await sb.from("speakers").insert(payload);
+  }
+  revalidatePath("/admin/speakers");
+  revalidatePath("/speakers");
+  redirect("/admin/speakers");
+}
+
+export async function deleteSpeaker(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  await sb.from("speakers").delete().eq("id", id);
+  revalidatePath("/admin/speakers");
+  revalidatePath("/speakers");
+}
+
+// ─── Series ──────────────────────────────────────────────────
+
+export async function upsertSeries(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const title = stringOrNull(formData.get("title"));
+  if (!title) throw new Error("Series title is required");
+  const payload = {
+    title,
+    slug: stringOrNull(formData.get("slug")) || slugify(title),
+    description: stringOrNull(formData.get("description")),
+    thumbnail_url: stringOrNull(formData.get("thumbnail_url")),
+    speaker_id: stringOrNull(formData.get("speaker_id")),
+    primary_topic_id: stringOrNull(formData.get("primary_topic_id")),
+    language: stringOrNull(formData.get("language")) || "English",
+    level: stringOrNull(formData.get("level")) || "General",
+    is_featured: formData.get("is_featured") === "on",
+    is_active: true,
+  };
+
+  const sb = getSupabase();
+  if (id) {
+    await sb.from("series").update(payload).eq("id", id);
+  } else {
+    await sb.from("series").insert(payload);
+  }
+  revalidatePath("/admin/series");
+  revalidatePath("/series");
+  redirect("/admin/series");
+}
+
+export async function deleteSeries(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  await sb.from("series").delete().eq("id", id);
+  revalidatePath("/admin/series");
+  revalidatePath("/series");
+}
+
+// ─── Content items ───────────────────────────────────────────
+
+export async function deleteContent(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  await sb.from("content_items").delete().eq("id", id);
+  revalidatePath("/admin/content");
+  revalidatePath("/search");
+}
+
+export async function toggleContentFeatured(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("content_items")
+    .select("is_home_featured")
+    .eq("id", id)
+    .maybeSingle();
+  const flag = !(data?.is_home_featured ?? false);
+  await sb.from("content_items").update({ is_home_featured: flag }).eq("id", id);
+  revalidatePath("/admin/content");
+  revalidatePath("/");
+}
+
+export async function publishContent(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  if (!id) return;
+  const sb = getSupabase();
+  await sb
+    .from("content_items")
+    .update({
+      publication_status: "published",
+      review_status: "reviewed",
+      published_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  revalidatePath("/admin/content");
+  revalidatePath("/admin/review");
+}

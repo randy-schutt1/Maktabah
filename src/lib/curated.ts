@@ -47,7 +47,7 @@ export const CURATED_SERIES: CuratedSeries[] = [
         teaser: "Begin at the beginning. The shape of the deen, in plain language.",
       },
       {
-        slug: "new-muslim-revert-beginners-guide-to-understanding-islam-complete-series-107",
+        slug: "new-muslim-ready-to-revert-whats-next",
         display_title: "2 · The Shahada & Becoming Muslim",
         teaser: "What it means to bear witness — and what comes next.",
       },

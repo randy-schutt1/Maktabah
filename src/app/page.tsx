@@ -1,121 +1,154 @@
 import Link from "next/link";
-import { Compass, ArrowRight, BookOpen } from "lucide-react";
+import {
+  Compass,
+  ArrowRight,
+  BookOpen,
+  Users,
+  Milestone,
+  Sprout,
+  Shield,
+  Scale,
+  BookMarked,
+  Bookmark,
+  Clock,
+  PlayCircle,
+} from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container, SectionHead } from "@/components/site/Container";
 import { SearchBar } from "@/components/site/SearchBar";
 import { TrustPillars } from "@/components/site/TrustPillars";
-import { TopicCard } from "@/components/site/TopicCard";
-import { FeaturedContentCard, type FeaturedTile } from "@/components/site/FeaturedContentCard";
 import {
   fetchTopics,
-  fetchFeaturedHomeContent,
+  fetchSeries,
   speakersByIds,
 } from "@/lib/queries";
-import { CATEGORY_GROUP_ORDER, topicLabel } from "@/lib/types";
+import { topicLabel } from "@/lib/types";
 import { getCuratedSeries } from "@/lib/curated";
+import { fmtDurationHuman } from "@/lib/utils";
+import { Thumbnail } from "@/components/site/Thumbnail";
+import { Badge } from "@/components/ui/Badge";
 
-const suggestions = ["How to pray", "Who is Allah?", "Story of the Prophet ﷺ", "Halal & haram", "My first Ramadan"];
+
+const suggestions = ["Salah", "Quran", "Seerah", "Tawbah", "Marriage", "Riba"];
+
+const circularCategories = [
+  {
+    name: "Foundations",
+    sub: "Aqidah, Fiqh, Quran",
+    icon: BookMarked,
+    href: "/topics#Foundations",
+  },
+  {
+    name: "Worship",
+    sub: "Salah, Ramadan, Hajj",
+    icon: Sprout,
+    href: "/topics#Worship",
+  },
+  {
+    name: "Quran & Tafsir",
+    sub: "Understanding the Quran",
+    icon: BookOpen,
+    href: "/topics#The%20Qur'an",
+  },
+  {
+    name: "Seerah",
+    sub: "Life of the Prophet ﷺ",
+    icon: Compass,
+    href: "/topics#The%20Prophet%20%EF%B7%BA",
+  },
+  {
+    name: "Family",
+    sub: "Marriage, Parenting",
+    icon: Users,
+    href: "/topics#Family%20Life",
+  },
+  {
+    name: "Personal Growth",
+    sub: "Tazkiyah, Mindset",
+    icon: Milestone,
+    href: "/topics#Going%20Deeper",
+  },
+  {
+    name: "Society",
+    sub: "Community, Ethics",
+    icon: Shield,
+    href: "/topics#Daily%20Life",
+  },
+  {
+    name: "Finance & Work",
+    sub: "Halal Living, Tools",
+    icon: Scale,
+    href: "/topics#Daily%20Life",
+  },
+];
 
 export default async function Home() {
-  const [topics, featured] = await Promise.all([
+  const [topics, series] = await Promise.all([
     fetchTopics(),
-    fetchFeaturedHomeContent(),
+    fetchSeries({ limit: 8 }),
   ]);
-  const speakerMap = await speakersByIds(featured.map((r) => r.speaker_id));
 
-  const tiles: FeaturedTile[] = featured.map((c, i) => ({
-    slug: c.slug,
-    title: c.title,
-    thumbnail_url: c.thumbnail_url,
-    speaker_name: speakerMap.get(c.speaker_id || "")?.name,
-    content_type: c.content_type,
-    level: c.level,
-    duration_seconds: c.duration_seconds,
-    format: c.format,
-    // Featured tiles always link to their content detail — the content page handles
-    // both single videos and full-playlist embeds gracefully.
-    href: undefined,
-    eyebrow:
-      i === 0
-        ? "Start here"
-        : c.title.toLowerCase().includes("makkah live")
-          ? "Live now"
-          : c.format === "Playlist"
-            ? null
-            : null,
-  }));
-
-  // Group topics into the new 8 friendly buckets and order them.
-  const groups = new Map<string, typeof topics>();
-  for (const t of topics) {
-    const k = t.category_group || "Going Deeper";
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k)!.push(t);
-  }
-  const orderedGroups = CATEGORY_GROUP_ORDER.map((g) => [g, groups.get(g) || []] as const).filter(
-    ([, list]) => list.length > 0
-  );
-
-  const featuredTopics = topics.filter((t) => t.is_featured).slice(0, 8);
+  const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
   const roadmap = getCuratedSeries("start-here-new-muslim");
+
+  // Get 4 beautiful series to display on the home page matching the mockup.
+  const featuredSeries = series.slice(0, 4);
 
   return (
     <SiteShell>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-cream via-cream to-paper"
-        />
+      <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-cream via-cream to-paper/30">
+        <div className="relative max-w-7xl mx-auto px-6 py-16 md:py-24">
+          {/* Left Arch Alcove */}
+          <div className="hidden lg:block absolute left-4 xl:left-8 top-1/2 -translate-y-1/2 w-48 xl:w-56 h-[320px] xl:h-[380px] select-none pointer-events-none opacity-90 transition-all hover:opacity-100 duration-300">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero_arch_left.png"
+              alt=""
+              className="w-full h-full object-contain filter drop-shadow-xl"
+            />
+          </div>
 
-        <Container className="py-16 md:py-24 grid lg:grid-cols-[1fr_minmax(0,720px)_1fr] gap-8 items-center">
-          <div
-            className="hidden lg:block h-64 rounded-2xl bg-cover bg-center opacity-95"
-            style={{
-              backgroundImage:
-                "url(https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600&q=80)",
-            }}
-          />
-          <div className="text-center">
-            <p className="text-sm text-forest font-medium tracking-wider uppercase mb-3">
-              Islamic knowledge,
-            </p>
-            <h1 className="serif text-5xl md:text-6xl text-ink leading-[1.05] mb-5">
-              curated for you.
+          {/* Right Arch Alcove */}
+          <div className="hidden lg:block absolute right-4 xl:right-8 top-1/2 -translate-y-1/2 w-48 xl:w-56 h-[320px] xl:h-[380px] select-none pointer-events-none opacity-90 transition-all hover:opacity-100 duration-300">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/hero_arch_right.png"
+              alt=""
+              className="w-full h-full object-contain filter drop-shadow-xl"
+            />
+          </div>
+
+          <div className="max-w-2xl mx-auto text-center relative z-10">
+            <h1 className="serif text-4xl md:text-5xl lg:text-[54px] font-bold text-forest leading-tight mb-4">
+              Islamic knowledge,<br />curated for you.
             </h1>
-            <p className="text-ink-muted max-w-xl mx-auto mb-8">
-              Trusted lectures, talks, and series — organised so a new Muslim can find their
-              footing and a lifelong student can keep digging. No algorithm, no clutter.
+            <p className="text-ink-muted text-base md:text-lg mb-8 leading-relaxed">
+              Discover reliable talks, lectures and series from trusted scholars and institutions. No algorithm. Just knowledge that benefits.
             </p>
             <SearchBar size="lg" />
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm text-ink-muted">
+              <span className="text-xs uppercase tracking-wider text-ink-faint">Try searching:</span>
               {suggestions.map((s) => (
                 <Link
                   key={s}
                   href={`/search?q=${encodeURIComponent(s)}`}
-                  className="text-xs px-3 py-1.5 rounded-full bg-card border border-line text-ink-muted hover:border-forest/30 hover:text-forest transition"
+                  className="text-xs px-3.5 py-1 rounded-full bg-card border border-line text-ink-muted hover:border-forest/40 hover:text-forest transition shadow-sm font-medium"
                 >
                   {s}
                 </Link>
               ))}
             </div>
           </div>
-          <div
-            className="hidden lg:block h-64 rounded-2xl bg-cover bg-center opacity-95"
-            style={{
-              backgroundImage:
-                "url(https://images.unsplash.com/photo-1591030412437-9f3d1495bbb6?w=600&q=80)",
-            }}
-          />
-        </Container>
+        </div>
       </section>
 
       {/* New-Muslim roadmap promo */}
       {roadmap && (
-        <Container className="mb-12">
+        <Container className="my-12">
           <Link
             href={`/series/${roadmap.slug}`}
-            className="group relative block rounded-2xl overflow-hidden bg-gradient-to-br from-forest-deep via-forest to-forest-soft text-cream p-7 md:p-9 ring-1 ring-forest-deep/40 hover:ring-cream/30 transition"
+            className="group relative block rounded-2xl overflow-hidden bg-gradient-to-br from-forest-deep via-forest to-forest-soft text-cream p-7 md:p-9 ring-1 ring-forest-deep/40 hover:ring-cream/30 transition duration-300"
           >
             <div
               aria-hidden
@@ -134,7 +167,7 @@ export default async function Home() {
                   <div className="text-xs uppercase tracking-[0.18em] text-cream/70 mb-1">
                     {roadmap.hero_eyebrow}
                   </div>
-                  <h2 className="serif text-2xl md:text-3xl leading-tight text-cream mb-1.5">
+                  <h2 className="serif text-2xl md:text-3xl leading-tight text-cream mb-1.5 font-semibold">
                     {roadmap.title}
                   </h2>
                   <p className="text-cream/80 text-sm md:text-base leading-snug">
@@ -146,7 +179,7 @@ export default async function Home() {
                 <span className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cream/10 text-cream/85 text-xs">
                   <BookOpen size={12} /> {roadmap.episodes.length} steps
                 </span>
-                <span className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-cream text-forest-deep font-medium hover:bg-cream/90 transition shadow-sm">
+                <span className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-cream text-forest-deep font-semibold hover:bg-cream/90 transition shadow-sm cursor-pointer">
                   Begin your journey <ArrowRight size={16} />
                 </span>
               </div>
@@ -155,133 +188,152 @@ export default async function Home() {
         </Container>
       )}
 
-      {/* Featured "Start with these" — 1 large + 6 small */}
-      <Container className="mb-14">
+      {/* Explore by Topic */}
+      <Container className="mb-14 mt-8">
         <SectionHead
-          eyebrow="Hand-picked"
-          title="Start with these"
+          eyebrow="Explore by Topic"
+          title="Browse by what matters"
           action={
             <Link
-              href="/search?sort=recent"
-              className="text-sm text-forest font-medium hover:text-forest-deep"
+              href="/topics"
+              className="text-sm text-forest font-semibold hover:text-forest-deep transition flex items-center gap-1"
             >
-              Browse the library →
+              View all topics <ArrowRight size={14} />
             </Link>
           }
         />
-        {tiles.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:auto-rows-[200px]">
-            <div className="lg:col-span-2 lg:row-span-2">
-              <FeaturedContentCard item={tiles[0]} large />
-            </div>
-            {tiles.slice(1).map((t) => (
-              <FeaturedContentCard key={t.slug} item={t} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-5 justify-items-center">
+          {circularCategories.map((c) => {
+            const IconComponent = c.icon;
+            return (
+              <Link
+                key={c.name}
+                href={c.href}
+                className="group flex flex-col items-center text-center w-full max-w-[120px]"
+              >
+                <div className="h-16 w-16 md:h-20 md:w-20 rounded-full bg-cream-2 border border-line flex items-center justify-center text-forest group-hover:bg-forest group-hover:text-cream transition-all duration-300 shadow-sm relative active:scale-95">
+                  <IconComponent size={24} className="md:size-7" />
+                </div>
+                <div className="font-semibold text-ink group-hover:text-forest text-xs md:text-sm mt-3 transition duration-200 line-clamp-1">
+                  {c.name}
+                </div>
+                <div className="text-[10px] text-ink-faint mt-1 line-clamp-1 leading-none">
+                  {c.sub}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </Container>
+
+      {/* Start with these */}
+      <Container className="mb-14">
+        <SectionHead
+          eyebrow="Start with these"
+          title="Beginner friendly series and talks"
+          action={
+            <Link
+              href="/series"
+              className="text-sm text-forest font-semibold hover:text-forest-deep transition flex items-center gap-1"
+            >
+              View all <ArrowRight size={14} />
+            </Link>
+          }
+        />
+        {featuredSeries.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredSeries.map((s) => (
+              <Link
+                key={s.id}
+                href={`/series/${s.slug}`}
+                className="group rounded-2xl border border-line bg-card overflow-hidden hover:shadow-lg transition-all flex flex-col"
+              >
+                <div className="relative aspect-[16/10] bg-cream-2 overflow-hidden">
+                  <Thumbnail
+                    src={s.thumbnail_url}
+                    alt={s.title}
+                    seed={s.slug}
+                    className="group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute top-3 left-3">
+                    <Badge tone="green" className="bg-forest text-cream border-none font-medium px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">
+                      {s.total_episodes} {s.total_episodes === 1 ? "Episode" : "Episodes"}
+                    </Badge>
+                  </div>
+                  <div
+                    className="absolute top-3 right-3 h-8 w-8 rounded-full bg-ink/75 hover:bg-forest text-cream flex items-center justify-center transition border border-cream/10 cursor-pointer"
+                    aria-label="Bookmark"
+                  >
+                    <Bookmark size={13} />
+                  </div>
+                  {s.estimated_total_duration_seconds && (
+                    <div className="absolute bottom-3 right-3 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] text-cream font-medium">
+                      {fmtDurationHuman(s.estimated_total_duration_seconds)}
+                    </div>
+                  )}
+                </div>
+                <div className="p-4 flex-1 flex flex-col">
+                  <h3 className="serif text-lg font-semibold text-ink group-hover:text-forest line-clamp-1 leading-snug">
+                    {s.title}
+                  </h3>
+                  <div className="mt-1 text-xs text-ink-muted">
+                    {speakerMap.get(s.speaker_id || "")?.name || "Multiple Speakers"}
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-line text-xs font-semibold text-forest group-hover:text-forest-deep flex items-center justify-between mt-auto">
+                    Start series <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
         )}
       </Container>
 
-      {/* Topic groups — friendly 8 buckets */}
-      <Container className="mb-14">
-        <SectionHead
-          eyebrow="Explore the library"
-          title="Browse by what matters"
-          action={
-            <Link
-              href="/topics"
-              className="text-sm text-forest font-medium hover:text-forest-deep"
-            >
-              All topics →
-            </Link>
-          }
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          {orderedGroups.map(([group, list]) => (
-            <Link
-              key={group}
-              href={`/topics#${encodeURIComponent(group)}`}
-              className="group rounded-xl border border-line bg-card p-5 hover:shadow-md hover:border-forest/30 transition flex flex-col gap-2"
-            >
-              <div className="text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                {list.length} {list.length === 1 ? "topic" : "topics"}
-              </div>
-              <div className="serif text-xl text-ink group-hover:text-forest leading-tight">
-                {group}
-              </div>
-              <div className="flex flex-wrap gap-1.5 mt-1">
-                {list.slice(0, 3).map((t) => (
-                  <span
-                    key={t.id}
-                    className="text-[11px] px-2 py-0.5 rounded-full bg-cream-2 border border-line text-ink-muted"
-                  >
-                    {topicLabel(t)}
-                  </span>
-                ))}
-                {list.length > 3 && (
-                  <span className="text-[11px] text-ink-faint">
-                    +{list.length - 3}
-                  </span>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </Container>
-
-      {/* Featured topic chips for quick jumping */}
-      {featuredTopics.length > 0 && (
-        <Container className="mb-14">
-          <div className="flex items-end justify-between mb-4">
-            <div>
-              <div className="text-xs uppercase tracking-[0.18em] text-ink-faint mb-1">
-                Most asked about
-              </div>
-              <h2 className="serif text-2xl text-ink">Popular topics</h2>
-            </div>
-            <Link
-              href="/topics"
-              className="text-sm text-forest font-medium hover:text-forest-deep"
-            >
-              View all →
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {featuredTopics.map((t) => (
-              <TopicCard key={t.id} topic={t} />
-            ))}
-          </div>
-        </Container>
-      )}
-
+      {/* Trust Pillars */}
       <Container className="mb-14">
         <TrustPillars />
       </Container>
 
+      {/* Statistics & Hadith Banner */}
       <Container className="mb-14">
-        <div className="rounded-2xl border border-line bg-forest text-cream relative overflow-hidden">
-          <div className="relative grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-cream/15">
-            <Stat label="Curated lectures" value="281" />
-            <Stat label="Trusted speakers" value="110" />
-            <Stat label="Topics" value="15" />
-          </div>
-          <div className="relative px-6 py-8 text-center border-t border-cream/15">
-            <p className="serif text-2xl italic max-w-2xl mx-auto leading-snug">
-              &ldquo;Whoever travels a path in search of knowledge, Allah will make easy for him a
-              path to Paradise.&rdquo;
+        <div className="rounded-2xl border border-line bg-card p-8 shadow-sm flex flex-col lg:flex-row gap-8 items-center">
+          {/* Left side: Hadith */}
+          <div className="flex-1 relative pr-0 lg:pr-8 border-b lg:border-b-0 lg:border-r border-line pb-6 lg:pb-0">
+            <div className="text-4xl text-gold font-serif leading-none absolute -top-4 -left-2 opacity-20 select-none">&ldquo;</div>
+            <p className="serif text-xl md:text-[22px] italic text-ink leading-relaxed max-w-xl pl-4">
+              &ldquo;Whoever travels a path in search of knowledge, Allah will make easy for him a path to Paradise.&rdquo;
             </p>
-            <p className="mt-3 text-sm text-cream/65">— Hadith, Sahih Muslim</p>
+            <p className="mt-3 text-xs text-ink-muted uppercase tracking-wider pl-4">— Hadith, Sahih Muslim</p>
+          </div>
+          
+          {/* Right side: Statistics */}
+          <div className="flex-1 w-full grid grid-cols-3 gap-4 text-center">
+            <div className="flex flex-col items-center">
+              <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
+                <BookOpen size={18} />
+              </div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">2,450+</div>
+              <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Curated Resources</div>
+            </div>
+            
+            <div className="flex flex-col items-center border-x border-line px-2">
+              <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
+                <Users size={18} />
+              </div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">180+</div>
+              <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Trusted Scholars</div>
+            </div>
+            
+            <div className="flex flex-col items-center">
+              <div className="h-10 w-10 rounded-full bg-cream-2 flex items-center justify-center text-forest mb-2">
+                <Compass size={18} />
+              </div>
+              <div className="serif text-2xl md:text-3xl font-bold text-forest">15+</div>
+              <div className="mt-1 text-[10px] text-ink-muted uppercase tracking-wider">Institutions</div>
+            </div>
           </div>
         </div>
       </Container>
     </SiteShell>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-6 py-8 text-center">
-      <div className="serif text-4xl text-cream">{value}</div>
-      <div className="mt-1 text-sm text-cream/60 uppercase tracking-wider">{label}</div>
-    </div>
   );
 }

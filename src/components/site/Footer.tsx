@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { Youtube, Twitter, Instagram, Mail } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 
 const cols = [
@@ -39,6 +42,42 @@ export function Footer() {
             A curated Islamic knowledge library. Reliable lectures, series, and reminders without
             the algorithm.
           </p>
+          <div className="flex gap-4 mt-6">
+            <a
+              href="https://youtube.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="YouTube"
+              className="text-cream/55 hover:text-cream transition"
+            >
+              <Youtube size={18} />
+            </a>
+            <a
+              href="https://twitter.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Twitter/X"
+              className="text-cream/55 hover:text-cream transition"
+            >
+              <Twitter size={18} />
+            </a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram"
+              className="text-cream/55 hover:text-cream transition"
+            >
+              <Instagram size={18} />
+            </a>
+            <a
+              href="mailto:info@maktabah.org"
+              aria-label="Email"
+              className="text-cream/55 hover:text-cream transition"
+            >
+              <Mail size={18} />
+            </a>
+          </div>
         </div>
         {cols.map((c) => (
           <div key={c.title}>
@@ -56,25 +95,38 @@ export function Footer() {
         ))}
         <div>
           <h4 className="text-cream font-medium mb-3 text-sm">Stay updated</h4>
-          <p className="text-xs text-cream/60 leading-relaxed">
-            Monthly highlights are planned for a later release. For now, browse the newest curated
-            resources from the Recently Added page.
+          <p className="text-xs text-cream/65 leading-relaxed mb-4">
+            Get updates on new resources and features.
           </p>
-          <Link
-            href="/search?sort=recent"
-            className="mt-4 inline-flex text-sm text-cream/80 hover:text-cream transition"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              alert("JazakAllahu khayran for subscribing!");
+            }}
+            className="flex gap-2 w-full max-w-sm"
           >
-            See recently added →
-          </Link>
+            <input
+              type="email"
+              placeholder="Your email"
+              required
+              className="h-10 flex-1 rounded px-3 text-sm bg-cream/10 border border-cream/15 text-cream placeholder:text-cream/45 focus:outline-none focus:border-gold-soft transition"
+            />
+            <button
+              type="submit"
+              className="h-10 px-4 rounded bg-gold-soft hover:bg-gold text-forest-deep text-xs font-semibold uppercase tracking-wider transition active:scale-95 cursor-pointer"
+            >
+              Subscribe
+            </button>
+          </form>
         </div>
       </div>
       <div className="border-t border-cream/10">
         <div className="mx-auto max-w-7xl px-6 py-5 flex flex-wrap gap-3 items-center justify-between text-xs text-cream/55">
           <div>© {new Date().getFullYear()} Maktabah. Built with amanah.</div>
           <div className="flex gap-5">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/content-policy">Content Policy</Link>
+            <Link href="/privacy" className="hover:text-cream transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-cream transition">Terms of Use</Link>
+            <Link href="/content-policy" className="hover:text-cream transition">Content Policy</Link>
           </div>
         </div>
       </div>

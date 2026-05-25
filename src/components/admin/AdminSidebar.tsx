@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
+import { signOutAdmin } from "@/lib/auth-actions";
 
 type SidebarCounts = {
   needsReview: number;
@@ -127,9 +128,14 @@ export function AdminSidebar({ counts }: { counts: SidebarCounts }) {
         <Link href="/" className="flex items-center gap-3 px-2 py-2 rounded-md text-cream/70 hover:bg-forest/40 hover:text-cream">
           <HelpCircle size={16} /> Help center
         </Link>
-        <Link href="/" className="flex items-center gap-3 px-2 py-2 rounded-md text-cream/70 hover:bg-forest/40 hover:text-cream">
-          <LogOut size={16} /> Logout
-        </Link>
+        <form action={signOutAdmin}>
+          <button
+            type="submit"
+            className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-cream/70 hover:bg-forest/40 hover:text-cream text-left"
+          >
+            <LogOut size={16} /> Sign out
+          </button>
+        </form>
       </div>
     </aside>
   );

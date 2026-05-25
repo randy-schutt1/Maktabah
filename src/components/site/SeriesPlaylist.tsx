@@ -12,6 +12,7 @@ import {
   ListVideo,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Thumbnail } from "./Thumbnail";
 import { fmtDuration, fmtDurationHuman } from "@/lib/utils";
 
 export type PlaylistEpisode = {
@@ -188,14 +189,6 @@ export function SeriesPlaylist({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <a
-              href={active.source_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-forest text-cream text-sm font-medium hover:bg-forest-deep transition"
-            >
-              <Youtube size={15} /> Watch on YouTube
-            </a>
             <Link
               href={`/content/${active.slug}`}
               className="inline-flex items-center gap-2 h-10 px-4 rounded-md border border-line-strong bg-card text-ink text-sm font-medium hover:border-forest/30 hover:text-forest transition"
@@ -270,14 +263,7 @@ export function SeriesPlaylist({
                     }`}
                   >
                     <div className="relative w-20 aspect-video rounded bg-cream-2 overflow-hidden flex-shrink-0">
-                      {e.thumbnail_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={e.thumbnail_url}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                      )}
+                      <Thumbnail src={e.thumbnail_url} alt={e.title} seed={e.id} />
                       {isActive ? (
                         <div className="absolute inset-0 grid place-items-center bg-forest/70 text-cream">
                           <PlayCircle size={20} fill="currentColor" />

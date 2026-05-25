@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { Plus, Edit3, Trash2 } from "lucide-react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { fetchSeries, speakersByIds } from "@/lib/queries";
-import { Plus } from "lucide-react";
-import { fmtDurationHuman } from "@/lib/utils";
+import { deleteSeries } from "@/lib/admin-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,30 +17,61 @@ export default async function AdminSeriesPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="serif text-2xl text-ink">Series</h1>
-          <p className="text-sm text-ink-muted">Curate structured lecture collections.</p>
+          <p className="text-sm text-ink-muted">
+            Curate structured lecture collections. {series.length} series total.
+          </p>
         </div>
-        <Button variant="primary"><Plus size={14}/> Add Series</Button>
+        <ButtonLink href="/admin/series/new" variant="primary">
+          <Plus size={14} /> Add Series
+        </ButtonLink>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-12">
-        {series.map((s) => (
-          <Link key={s.id} href={`/series/${s.slug}`} className="rounded-xl border border-line bg-card overflow-hidden hover:shadow-md transition group">
-            <div className="relative aspect-video bg-cream-2">
-              {s.thumbnail_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.thumbnail_url} alt="" className="h-full w-full object-cover" />
-              )}
-            </div>
-            <div className="p-4">
-              <div className="font-medium text-ink group-hover:text-forest line-clamp-1">{s.title}</div>
-              <div className="text-xs text-ink-muted mt-0.5">{speakerMap.get(s.speaker_id || "")?.name}</div>
-              <div className="mt-2 flex gap-1.5 flex-wrap">
-                <Badge tone="green">{s.level}</Badge>
-                <Badge tone="gold">{s.total_episodes} episodes</Badge>
-                <Badge tone="outline">{fmtDurationHuman(s.estimated_total_duration_seconds)}</Badge>
-              </div>
-            </div>
-          </Link>
-        ))}
+      <div className="rounded-xl border border-line bg-card overflow-hidden">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-cream-2 text-ink-muted text-xs uppercase tracking-wider">
+              <th className="text-left px-4 py-3">Title</th>
+              <th className="text-left px-3 py-3">Speaker</th>
+              <th className="text-left px-3 py-3">Level</th>
+              <th className="text-left px-3 py-3">Language</th>
+              <th className="text-left px-3 py-3">Episodes</th>
+              <th className="text-left px-3 py-3">Featured</th>
+              <th className="px-3 py-3 w-px"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {series.map((s) => (
+              <tr key={s.id} className="hover:bg-cream-2/40">
+                <td className="px-4 py-3">
+                  <Link href={`/series/${s.slug}`} className="font-medium text-ink hover:text-forest">
+                    {s.title}
+                  </Link>
+                </td>
+                <td className="px-3 py-3 text-ink-muted">
+                  {speakerMap.get(s.speaker_id || "")?.name || "—"}
+                </td>
+                <td className="px-3 py-3"><Badge tone="green">{s.level || "—"}</Badge></td>
+                <td className="px-3 py-3 text-ink-muted">{s.language || "—"}</td>
+                <td className="px-3 py-3 text-ink-muted">{s.total_episodes}</td>
+                <td className="px-3 py-3">
+                  {s.is_featured && <Badge tone="gold">Featured</Badge>}
+                </td>
+                <td className="px-3 py-3">
+                  <div className="flex items-center gap-1">
+                    <ButtonLink href={`/admin/series/${s.id}/edit`} variant="ghost" size="sm">
+                      <Edit3 size={12} /> Edit
+                    </ButtonLink>
+                    <form action={deleteSeries}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <Button type="submit" variant="ghost" size="icon" title="Delete series">
+                        <Trash2 size={14} className="text-rose" />
+                      </Button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </>
   );

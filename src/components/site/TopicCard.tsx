@@ -12,8 +12,13 @@ export function TopicCard({ topic }: { topic: Topic }) {
   return (
     <Link
       href={`/topics/${topic.slug}`}
-      className="group rounded-xl border border-line bg-card p-4 flex flex-col gap-3 hover:shadow-md hover:border-forest/30 transition-all"
+      className="group relative rounded-xl border border-line bg-card p-4 flex flex-col gap-3 hover:shadow-md hover:border-forest/30 transition-all active:scale-[0.98]"
     >
+      {topic.beginner_friendly && (
+        <div className="absolute top-3 right-3 text-gold" title="Beginner Friendly">
+          <Icons.Star size={14} fill="currentColor" className="drop-shadow-sm" />
+        </div>
+      )}
       <div className="h-10 w-10 grid place-items-center rounded-lg bg-forest-faint text-forest group-hover:bg-forest group-hover:text-cream transition">
         <Icon size={20} />
       </div>

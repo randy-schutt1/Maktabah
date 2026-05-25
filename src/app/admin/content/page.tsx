@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Plus, Edit3, Trash2, Eye } from "lucide-react";
+import { Plus, Edit3, Trash2, Eye, Star, CheckCircle2 } from "lucide-react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
-import { ButtonLink } from "@/components/ui/Button";
+import { ButtonLink, Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { getSupabase } from "@/lib/supabase";
 import { speakersByIds } from "@/lib/queries";
+import { deleteContent, toggleContentFeatured, publishContent } from "@/lib/admin-actions";
 import { fmtDate, fmtDuration } from "@/lib/utils";
 import type { ContentItem } from "@/lib/types";
 
@@ -80,9 +81,40 @@ export default async function AllContent() {
                 <td className="px-3 py-3 text-ink-muted text-xs">{fmtDate(c.updated_at)}</td>
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-1">
-                    <Link href={`/content/${c.slug}`} className="h-8 w-8 grid place-items-center rounded hover:bg-cream-2 text-ink-muted"><Eye size={14}/></Link>
-                    <Link href={`/admin/content/${c.id}/edit`} className="h-8 w-8 grid place-items-center rounded hover:bg-cream-2 text-ink-muted"><Edit3 size={14}/></Link>
-                    <button className="h-8 w-8 grid place-items-center rounded hover:bg-rose-50 text-rose"><Trash2 size={14}/></button>
+                    <Link href={`/content/${c.slug}`} title="View on site" className="h-8 w-8 grid place-items-center rounded hover:bg-cream-2 text-ink-muted">
+                      <Eye size={14}/>
+                    </Link>
+                    <Link href={`/admin/content/${c.id}/edit`} title="Edit" className="h-8 w-8 grid place-items-center rounded hover:bg-cream-2 text-ink-muted">
+                      <Edit3 size={14}/>
+                    </Link>
+                    <form action={toggleContentFeatured}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <button
+                        type="submit"
+                        title={c.is_home_featured ? "Unfeature" : "Feature on home"}
+                        className={`h-8 w-8 grid place-items-center rounded hover:bg-cream-2 ${c.is_home_featured ? "text-gold" : "text-ink-faint"}`}
+                      >
+                        <Star size={14} fill={c.is_home_featured ? "currentColor" : "none"} />
+                      </button>
+                    </form>
+                    {c.publication_status !== "published" && (
+                      <form action={publishContent}>
+                        <input type="hidden" name="id" value={c.id} />
+                        <button
+                          type="submit"
+                          title="Publish"
+                          className="h-8 w-8 grid place-items-center rounded hover:bg-forest-faint text-forest"
+                        >
+                          <CheckCircle2 size={14} />
+                        </button>
+                      </form>
+                    )}
+                    <form action={deleteContent}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <Button type="submit" variant="ghost" size="icon" title="Delete">
+                        <Trash2 size={14} className="text-rose" />
+                      </Button>
+                    </form>
                   </div>
                 </td>
               </tr>
