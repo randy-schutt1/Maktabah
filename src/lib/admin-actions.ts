@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSupabase } from "./supabase";
@@ -198,7 +198,7 @@ export async function upsertSiteContent(formData: FormData) {
     .from("site_content")
     .update({ value, updated_at: new Date().toISOString() })
     .eq("id", id);
-  revalidateTag("site_content");
+  updateTag("site_content");
   // The slot can render anywhere — bust the routes we know about.
   revalidatePath("/", "layout");
 }
