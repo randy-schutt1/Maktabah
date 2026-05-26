@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSupabase } from "./supabase";
@@ -180,6 +180,42 @@ export async function toggleContentFeatured(formData: FormData) {
   await sb.from("content_items").update({ is_home_featured: flag }).eq("id", id);
   revalidatePath("/admin/content");
   revalidatePath("/");
+}
+
+// ─── Site content (admin-editable copy) ──────────────────────
+
+/**
+ * Update one site_content row.
+ * formData: id, value
+ */
+export async function upsertSiteContent(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const value = (formData.get("value") ?? "").toString();
+  if (!id) return;
+  const sb = getSupabase();
+  await sb
+    .from("site_content")
+    .update({ value, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidateTag("site_content");
+  // The slot can render anywhere — bust the routes we know about.
+  revalidatePath("/", "layout");
+}
+
+// ─── Site suggestions (improvements + issues) ────────────────
+
+export async function setSiteSuggestionStatus(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const status = stringOrNull(formData.get("status"));
+  if (!id || !status) return;
+  const sb = getSupabase();
+  await sb
+    .from("site_suggestions")
+    .update({ status, reviewed_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath("/admin/site-suggestions");
 }
 
 // ─── Bulk featured ───────────────────────────────────────────

@@ -20,6 +20,7 @@ import {
   speakersByIds,
   fetchHomeStats,
 } from "@/lib/queries";
+import { fetchSiteContent } from "@/lib/site-content";
 import { getCuratedSeries } from "@/lib/curated";
 import { fmtDurationHuman } from "@/lib/utils";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -80,13 +81,19 @@ const circularCategories = [
 ];
 
 export default async function Home() {
-  const [series, stats] = await Promise.all([
+  const [series, stats, copy] = await Promise.all([
     fetchSeries({ limit: 8 }),
     fetchHomeStats(),
+    fetchSiteContent(),
   ]);
 
   const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
   const roadmap = getCuratedSeries("start-here-new-muslim");
+
+  const heroHeadline = copy["home.hero.headline"]?.value || "Islamic knowledge, curated for you.";
+  const heroSubhead =
+    copy["home.hero.subhead"]?.value ||
+    "Discover reliable talks, lectures and series from trusted scholars and institutions. No algorithm. Just knowledge that benefits.";
 
   // Get 4 beautiful series to display on the home page matching the mockup.
   const featuredSeries = series.slice(0, 4);
@@ -118,10 +125,10 @@ export default async function Home() {
 
           <div className="max-w-2xl mx-auto text-center relative z-10">
             <h1 className="serif text-4xl md:text-5xl lg:text-[54px] font-bold text-forest leading-tight mb-4">
-              Islamic knowledge,<br />curated for you.
+              {heroHeadline}
             </h1>
             <p className="text-ink-muted text-base md:text-lg mb-8 leading-relaxed">
-              Discover reliable talks, lectures and series from trusted scholars and institutions. No algorithm. Just knowledge that benefits.
+              {heroSubhead}
             </p>
             <SearchBar size="lg" />
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm text-ink-muted">

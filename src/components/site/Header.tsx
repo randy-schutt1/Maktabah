@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X, User } from "lucide-react";
+import { Menu, Search, X, User, LogOut } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
+import { signOutUser } from "@/lib/user-auth-actions";
 
 const nav = [
   { label: "Home", href: "/" },
@@ -13,13 +14,26 @@ const nav = [
   { label: "Speakers", href: "/speakers" },
   { label: "Series", href: "/series" },
   { label: "About", href: "/about" },
-  { label: "Suggest a Resource", href: "/suggest" },
+  { label: "Feedback", href: "/feedback" },
   { label: "Support Us", href: "/donate" },
 ];
 
-export function Header() {
+type HeaderProps = {
+  userEmail?: string | null;
+  displayName?: string | null;
+};
+
+export function Header({ userEmail, displayName }: HeaderProps = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const initials =
+    (displayName || userEmail || "")
+      .split(/[\s@.]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase())
+      .join("") || "?";
 
   function close() {
     setOpen(false);
@@ -59,13 +73,45 @@ export function Header() {
             <Search size={18} />
           </Link>
           
-          <button
-            type="button"
-            className="hidden md:flex items-center gap-2 h-10 px-4 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition shadow-sm active:scale-95 cursor-pointer"
-          >
-            <User size={15} />
-            <span>Sign in</span>
-          </button>
+          {userEmail ? (
+            <div className="hidden md:block relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="flex items-center gap-2 h-10 px-3 rounded-full border border-line bg-card text-ink font-semibold hover:bg-cream-2 text-sm transition"
+              >
+                <span className="h-7 w-7 rounded-full bg-forest text-cream grid place-items-center text-xs font-bold">
+                  {initials}
+                </span>
+                <span className="max-w-[160px] truncate">
+                  {displayName || userEmail.split("@")[0]}
+                </span>
+              </button>
+              {menuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-line bg-card shadow-lg p-1.5 z-50">
+                  <div className="px-3 py-2 text-[11px] text-ink-faint border-b border-line mb-1 truncate">
+                    Signed in as <span className="text-ink font-medium">{userEmail}</span>
+                  </div>
+                  <form action={signOutUser}>
+                    <button
+                      type="submit"
+                      className="w-full text-left px-3 py-2 rounded-md text-sm text-ink hover:bg-cream-2 flex items-center gap-2"
+                    >
+                      <LogOut size={14} /> Sign out
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              href={`/signin?next=${encodeURIComponent(pathname || "/")}`}
+              className="hidden md:flex items-center gap-2 h-10 px-4 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition shadow-sm"
+            >
+              <User size={15} />
+              <span>Sign in</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -97,13 +143,26 @@ export function Header() {
                 </Link>
               );
             })}
-            <button
-              type="button"
-              className="mt-2 w-full flex items-center justify-center gap-2 h-10 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition active:scale-95 cursor-pointer"
-            >
-              <User size={15} />
-              <span>Sign in</span>
-            </button>
+            {userEmail ? (
+              <form action={signOutUser}>
+                <button
+                  type="submit"
+                  className="mt-2 w-full flex items-center justify-center gap-2 h-10 rounded-full border border-line bg-card text-ink font-medium hover:bg-cream-2 text-sm transition"
+                >
+                  <LogOut size={15} />
+                  <span>Sign out ({displayName || userEmail.split("@")[0]})</span>
+                </button>
+              </form>
+            ) : (
+              <Link
+                href={`/signin?next=${encodeURIComponent(pathname || "/")}`}
+                onClick={close}
+                className="mt-2 w-full flex items-center justify-center gap-2 h-10 rounded-full bg-forest text-cream font-medium hover:bg-forest-deep text-sm transition"
+              >
+                <User size={15} />
+                <span>Sign in</span>
+              </Link>
+            )}
           </div>
         </nav>
       )}

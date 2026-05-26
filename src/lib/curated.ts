@@ -34,7 +34,7 @@ export const CURATED_SERIES: CuratedSeries[] = [
     slug: "start-here-new-muslim",
     title: "Start Here: A New Muslim Roadmap",
     description:
-      "A gentle, step-by-step 20-unit masterclass through the essentials of Islam — beginning with welcoming encouragement, physical wudu preparation, detailed salah (prayer) mechanics, and practical daily habits. Designed to give new Muslims absolute confidence without overwhelm.",
+      "A gentle, step-by-step masterclass through the essentials of Islam — beginning with welcoming encouragement, physical wudu preparation, detailed salah (prayer) mechanics, and practical daily habits. Designed to give new Muslims absolute confidence without overwhelm.",
     level: "Beginner",
     language: "English",
     category_group: "Start Here",

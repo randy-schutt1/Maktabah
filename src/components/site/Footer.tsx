@@ -26,53 +26,69 @@ const cols = [
     title: "Support",
     links: [
       { label: "Support Us", href: "/donate" },
-      { label: "Suggest a Resource", href: "/suggest" },
-      { label: "Report an Issue", href: "/report" },
+      { label: "Feedback", href: "/feedback" },
       { label: "Contact", href: "/contact" },
     ],
   },
 ];
 
-export function Footer() {
+type FooterProps = {
+  tagline?: string;
+  youtube?: string;
+  twitter?: string;
+  instagram?: string;
+  email?: string;
+};
+
+export function Footer({ tagline, youtube, twitter, instagram, email }: FooterProps = {}) {
+  const _tagline =
+    tagline ||
+    "A curated Islamic knowledge library. Reliable lectures, series, and reminders without the algorithm.";
+  const _email = email || "info@maktabah.org";
   return (
     <footer className="mt-24 bg-forest-deep text-cream/85">
       <div className="mx-auto max-w-7xl px-6 py-14 grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)_1.4fr]">
         <div>
           <Logo dark />
           <p className="mt-4 text-sm leading-relaxed text-cream/65 max-w-xs">
-            A curated Islamic knowledge library. Reliable lectures, series, and reminders without
-            the algorithm.
+            {_tagline}
           </p>
           <div className="flex gap-4 mt-6">
+            {youtube && (
+              <a
+                href={youtube}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="text-cream/55 hover:text-cream transition"
+              >
+                <Youtube size={18} />
+              </a>
+            )}
+            {twitter && (
+              <a
+                href={twitter}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Twitter/X"
+                className="text-cream/55 hover:text-cream transition"
+              >
+                <Twitter size={18} />
+              </a>
+            )}
+            {instagram && (
+              <a
+                href={instagram}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="text-cream/55 hover:text-cream transition"
+              >
+                <Instagram size={18} />
+              </a>
+            )}
             <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="YouTube"
-              className="text-cream/55 hover:text-cream transition"
-            >
-              <Youtube size={18} />
-            </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Twitter/X"
-              className="text-cream/55 hover:text-cream transition"
-            >
-              <Twitter size={18} />
-            </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
-              className="text-cream/55 hover:text-cream transition"
-            >
-              <Instagram size={18} />
-            </a>
-            <a
-              href="mailto:info@maktabah.org"
+              href={`mailto:${_email}`}
               aria-label="Email"
               className="text-cream/55 hover:text-cream transition"
             >
