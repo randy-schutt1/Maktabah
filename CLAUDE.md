@@ -104,6 +104,106 @@ Admin: `/admin`, `/admin/content`, `/admin/content/new`, `/admin/content/[id]/ed
 
 `/series/[slug]` detects the first content_item where `format='Playlist'` and `video_id` matches `^(PL|UU|FL|LL|RD|OL|PU)[A-Za-z0-9_-]{10,}$`, calls the service, and feeds the resulting videos into `SeriesPlaylist` instead of the static episode rows. An info banner above the playlist tells you whether you're seeing live or mock data and links out to the YouTube playlist either way.
 
+## Auth, branded email, OAuth (2026-05-26)
+
+The public sign-in / sign-up experience is now production-shaped end to end.
+Everything that requires a dashboard / DNS / SMTP step lives in the operator
+runbook at [`docs/email-templates/README.md`](docs/email-templates/README.md) —
+that file is the source of truth for: Supabase Site URL + redirect allow-list,
+Resend SMTP config, branded email templates, and Google / Apple OAuth setup.
+This section is just the index.
+
+### Pages & flows
+
+| Route | What it does |
+|---|---|
+| `/signin` | Email + password sign-in, OAuth buttons, forgot-password link, friendly errors. |
+| `/signup` | Email + password sign-up. On submit → `/signup/check-email`. |
+| `/signup/check-email` | "Check your inbox" interstitial, shows the email we just sent the link to. |
+| `/welcome` | Post-confirmation splash ("As-salāmu ʿalaykum, welcome…"). Linked from email + reached after `/auth/callback?type=signup`. |
+| `/forgot-password` | Email input → calls `resetPasswordForEmail`. |
+| `/forgot-password/sent` | "Check your inbox" interstitial for reset (anti-enumeration: shown regardless of whether the email exists). |
+| `/reset-password` | New-password form. Requires an active session — bounces back to `/forgot-password` if the link expired. |
+| `/auth/callback` | Handles three link shapes: OAuth `?code=`, email `?token_hash=&type=`, and Supabase `?error=`. Routes `recovery` → `/reset-password`, `signup`/`invite` → `/welcome`, else `next`. |
+| `/profile` | Existing profile editor; now also surfaces a "Password updated" toast after a successful reset. |
+
+### Server actions (all in `src/lib/user-auth-actions.ts`)
+
+- `signUpAction` — passes `emailRedirectTo: ${NEXT_PUBLIC_SITE_URL}/auth/callback?next=…`; redirects to `/signup/check-email`. Also catches Supabase's `identities: []` shape and bounces to `/signin` with an "account already exists" message (belt-and-braces — Supabase increasingly returns the same shape for new vs existing emails to prevent enumeration).
+- `signInAction` — maps `invalid login credentials` and `email not confirmed` to friendly copy.
+- `requestPasswordResetAction` / `updatePasswordAction` — the new reset flow.
+- `signInWithGoogle` / `signInWithApple` — reads `NEXT_PUBLIC_SITE_URL` to build the OAuth redirect.
+
+### Loading + validation polish
+
+- `src/components/ui/SubmitButton.tsx` — generic `<SubmitButton>` and `<OAuthSubmit>` use `useFormStatus()` to show "Signing you in…" / "Redirecting to Google…" while server actions run. Used on every auth form.
+- Inputs have `autoComplete` hints (`email`, `current-password`, `new-password`, `name`) for password managers.
+- OAuth buttons render proper Google and Apple glyphs (inline SVG), not text initials.
+
+### Env vars
+
+`.env.local` (and Vercel Production + Preview) need:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=…
+NEXT_PUBLIC_SUPABASE_ANON_KEY=…
+SUPABASE_SERVICE_ROLE_KEY=…          # matched-ref check enforced in src/lib/supabase.ts
+NEXT_PUBLIC_SITE_URL=…               # local: http://localhost:4400 ; prod: https://maktabah-theta.vercel.app
+```
+
+`NEXT_PUBLIC_SITE_URL` is required — auth redirects break without it.
+
+### Branded emails
+
+Five Maktabah-branded HTML templates live in
+[`docs/email-templates/`](docs/email-templates/) — copy them into
+Supabase Dashboard → Authentication → Emails. Each template links the user
+through *our* `/auth/callback` with `token_hash` + `type`, so we own the
+verify + redirect path rather than handing it off to Supabase's hosted
+flow. Palette: forest `#1b4332` header band, cream body, gold salutation,
+Georgia serif headings (universal-safe font fallback for Outlook).
+
+### SMTP
+
+Custom SMTP via **Resend**, sending from `team@1maktabah.com`. Steps in
+[`docs/email-templates/README.md#3-custom-smtp-via-resend`](docs/email-templates/README.md).
+Until the dashboard step is done emails still arrive from
+`mail.app.supabase.io` — branded HTML, but wrong From header.
+
+### OAuth status
+
+Google + Apple buttons render and the action code is correct, but the
+providers are not yet enabled in Supabase Dashboard → Authentication →
+Providers. Setup walkthroughs (Google Cloud Console + Apple Developer
+Services ID) are in
+[`docs/email-templates/README.md#4-google--apple-oauth`](docs/email-templates/README.md).
+Clicking the buttons today returns a friendly redirect error
+("OAuth not configured for this provider") rather than a crash.
+
+### Smoke-test results (2026-05-26)
+
+Verified locally against the running dev server + real Supabase project:
+
+- [x] Fresh sign-up creates a row in `auth.users` with `display_name` in
+      `raw_user_meta_data` and `email_confirmed_at = null`.
+- [x] User lands on `/signup/check-email?email=…`.
+- [x] Sign-in attempt before confirmation → friendly "please confirm your
+      email" error.
+- [x] After flipping `email_confirmed_at`, sign-in succeeds and the
+      header switches to the user menu with the display name.
+- [x] `/profile` shows the right `display_name`.
+- [x] Sign-out from the user menu drops back to anonymous header.
+- [x] Wrong-password sign-in → "That email and password don't match."
+- [x] `/forgot-password` and `/forgot-password/sent` render.
+- [x] `/reset-password` without a session redirects to `/forgot-password`
+      with "Your reset link has expired."
+- [x] `/welcome` without a session redirects to `/signin?next=/`.
+- [ ] End-to-end confirmation-email click → `/welcome` — requires SMTP
+      to be wired up first. Code path verified, but no email currently
+      arrives because SMTP isn't configured.
+- [ ] Google / Apple OAuth round-trip — requires provider credentials
+      pasted in Supabase Dashboard.
+
 ## Known follow-ups
 
 1. Real auth (Supabase Auth + admin role + middleware gate on `/admin/*`).

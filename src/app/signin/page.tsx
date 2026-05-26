@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
 import { Input } from "@/components/ui/Input";
-import { Button } from "@/components/ui/Button";
+import { SubmitButton, OAuthSubmit } from "@/components/ui/SubmitButton";
 import { getCurrentUser } from "@/lib/supabase-server";
 import {
   signInAction,
@@ -38,19 +38,35 @@ export default async function SignInPage({
             <form action={signInAction} className="space-y-4">
               <input type="hidden" name="next" value={next} />
               <Field label="Email">
-                <Input name="email" type="email" required placeholder="you@example.com" />
+                <Input name="email" type="email" required placeholder="you@example.com" autoComplete="email" />
               </Field>
               <Field label="Password">
-                <Input name="password" type="password" required minLength={8} placeholder="At least 8 characters" />
+                <Input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="At least 8 characters"
+                  autoComplete="current-password"
+                />
               </Field>
               {error && (
                 <div className="rounded-md bg-rose-50 border border-rose-200/60 text-rose-700 text-xs font-medium p-3">
                   {error}
                 </div>
               )}
-              <Button type="submit" variant="primary" size="lg" className="w-full">
+              <SubmitButton pendingLabel="Signing you in…" className="w-full">
                 Sign in
-              </Button>
+              </SubmitButton>
+
+              <div className="flex justify-end">
+                <Link
+                  href="/forgot-password"
+                  className="text-[11px] text-ink-muted hover:text-forest font-medium"
+                >
+                  Forgot your password?
+                </Link>
+              </div>
             </form>
 
             <div className="my-6 flex items-center gap-3">
@@ -64,21 +80,21 @@ export default async function SignInPage({
             <div className="space-y-2">
               <form action={signInWithGoogle}>
                 <input type="hidden" name="next" value={next} />
-                <button
-                  type="submit"
-                  className="w-full h-11 rounded-md border border-line-strong bg-card text-ink font-semibold text-sm hover:bg-cream-2 flex items-center justify-center gap-2"
+                <OAuthSubmit
+                  pendingLabel="Redirecting to Google…"
+                  className="border border-line-strong bg-card text-ink hover:bg-cream-2"
                 >
-                  <span className="font-bold text-[15px]">G</span> Continue with Google
-                </button>
+                  <GoogleIcon /> Continue with Google
+                </OAuthSubmit>
               </form>
               <form action={signInWithApple}>
                 <input type="hidden" name="next" value={next} />
-                <button
-                  type="submit"
-                  className="w-full h-11 rounded-md bg-ink text-cream font-semibold text-sm hover:bg-ink/90 flex items-center justify-center gap-2"
+                <OAuthSubmit
+                  pendingLabel="Redirecting to Apple…"
+                  className="bg-ink text-cream hover:bg-ink/90"
                 >
-                  <span className="text-[15px]"></span> Continue with Apple
-                </button>
+                  <AppleIcon /> Continue with Apple
+                </OAuthSubmit>
               </form>
             </div>
           </div>
@@ -104,5 +120,36 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <label className="block text-xs font-bold text-ink uppercase tracking-wider">{label}</label>
       {children}
     </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.614z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
+      />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" fill="currentColor">
+      <path d="M11.624 8.5c-.026-2.49 2.034-3.682 2.128-3.74-1.161-1.697-2.964-1.93-3.6-1.953-1.523-.157-2.985.91-3.762.91-.78 0-1.97-.886-3.241-.86C1.51 2.882.005 3.857-.815 5.295c-1.681 2.91-.428 7.21 1.21 9.573.806 1.158 1.748 2.456 2.985 2.41 1.207-.05 1.66-.78 3.118-.78 1.456 0 1.866.78 3.14.75 1.298-.024 2.118-1.175 2.91-2.338.926-1.345 1.31-2.659 1.328-2.727-.028-.013-2.546-.985-2.572-3.682zm-2.47-6.78c.66-.81 1.108-1.93.985-3.05-.953.04-2.106.642-2.79 1.45-.611.713-1.149 1.857-1.005 2.95 1.064.082 2.146-.54 2.81-1.35z" />
+    </svg>
   );
 }

@@ -1,0 +1,103 @@
+<!--
+  Supabase email template — Invite user
+  Suggested subject: You've been invited to Maktabah
+
+  Paste into: Supabase Dashboard → Authentication → Emails → "Invite user"
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>You're invited to Maktabah</title>
+</head>
+<body style="margin:0;padding:0;background:#f5efe4;font-family:Helvetica,Arial,sans-serif;color:#1c1f1d;">
+  <span style="display:none!important;visibility:hidden;opacity:0;color:#f5efe4;height:0;width:0;overflow:hidden;">
+    You've been invited to join Maktabah — a curated library of Islamic knowledge.
+  </span>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5efe4;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #e6dfce;border-radius:16px;overflow:hidden;">
+
+          <tr>
+            <td style="background:#1b4332;padding:28px 32px;" align="left">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:600;color:#f5efe4;letter-spacing:-0.01em;line-height:1;">
+                    Maktabah
+                  </td>
+                </tr>
+                <tr>
+                  <td style="font-family:Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#d8b67a;padding-top:6px;">
+                    Knowledge · Curated · Trusted
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:36px 36px 8px 36px;">
+              <p style="margin:0 0 8px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#b88a3e;font-weight:600;">
+                As-salāmu ʿalaykum
+              </p>
+              <h1 style="margin:0 0 18px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:600;line-height:1.2;color:#1c1f1d;">
+                You&apos;ve been invited to Maktabah
+              </h1>
+              <p style="margin:0 0 20px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#5b6260;">
+                Someone added <strong style="color:#1c1f1d;">{{ .Email }}</strong>
+                to Maktabah — a curated library of Islamic knowledge, hand-picked
+                for reliability. Tap the button to accept the invitation and set
+                a password.
+              </p>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px 0;">
+                <tr>
+                  <td bgcolor="#1b4332" style="border-radius:8px;">
+                    <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=%2Fwelcome"
+                       style="display:inline-block;padding:14px 28px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#f5efe4;text-decoration:none;border-radius:8px;">
+                      Accept invitation
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 6px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#8a918f;">
+                Or paste this link into your browser:
+              </p>
+              <p style="margin:0 0 28px 0;font-family:'Courier New',monospace;font-size:12px;line-height:1.5;color:#5b6260;word-break:break-all;">
+                {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite&next=%2Fwelcome
+              </p>
+
+              <hr style="border:none;border-top:1px solid #e6dfce;margin:24px 0;">
+
+              <p style="margin:0 0 4px 0;font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#1b4332;font-style:italic;">
+                Jazāk Allāh khayran,
+              </p>
+              <p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#1c1f1d;font-weight:600;">
+                The Maktabah team
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="background:#fbf7ee;padding:18px 36px 26px 36px;border-top:1px solid #e6dfce;">
+              <p style="margin:0 0 6px 0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8a918f;">
+                Not expecting this? You can ignore the email — your address
+                won&apos;t be enrolled until you click the link.
+              </p>
+              <p style="margin:0;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.5;color:#8a918f;">
+                <a href="{{ .SiteURL }}" style="color:#1b4332;text-decoration:none;font-weight:600;">maktabah</a>
+                · A curated library of Islamic knowledge.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
