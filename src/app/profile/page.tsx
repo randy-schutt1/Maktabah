@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { updateProfileAction } from "@/lib/user-auth-actions";
+import { ContinueWatchingRail } from "@/components/site/ContinueWatchingRail";
 import type { UserProfile } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function ProfilePage({
   return (
     <SiteShell>
       <Container className="py-12">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-4xl mx-auto">
           <div className="mb-8">
             <h1 className="serif text-3xl text-ink font-bold mb-2">Your profile</h1>
             <p className="text-sm text-ink-muted">
@@ -45,7 +46,9 @@ export default async function ProfilePage({
             </p>
           </div>
 
-          <form action={updateProfileAction} className="rounded-2xl border border-line bg-card p-6 md:p-8 shadow-sm space-y-5">
+          <ContinueWatchingRail userId={user.id} variant="grid" limit={12} />
+
+          <form action={updateProfileAction} className="rounded-2xl border border-line bg-card p-6 md:p-8 shadow-sm space-y-5 max-w-2xl">
             <Field label="Display name">
               <Input name="display_name" defaultValue={displayName} placeholder="How should Maktabah address you?" />
             </Field>

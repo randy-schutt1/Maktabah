@@ -21,6 +21,8 @@ import {
   fetchHomeStats,
 } from "@/lib/queries";
 import { fetchSiteContent } from "@/lib/site-content";
+import { getCurrentUser } from "@/lib/supabase-server";
+import { ContinueWatchingRail } from "@/components/site/ContinueWatchingRail";
 import { getCuratedSeries } from "@/lib/curated";
 import { fmtDurationHuman } from "@/lib/utils";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -81,10 +83,11 @@ const circularCategories = [
 ];
 
 export default async function Home() {
-  const [series, stats, copy] = await Promise.all([
+  const [series, stats, copy, user] = await Promise.all([
     fetchSeries({ limit: 8 }),
     fetchHomeStats(),
     fetchSiteContent(),
+    getCurrentUser(),
   ]);
 
   const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
@@ -146,6 +149,13 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* Continue watching (signed-in only) */}
+      {user && (
+        <Container className="mt-10">
+          <ContinueWatchingRail userId={user.id} variant="rail" />
+        </Container>
+      )}
 
       {/* New-Muslim roadmap promo */}
       {roadmap && (

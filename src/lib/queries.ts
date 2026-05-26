@@ -236,3 +236,61 @@ export async function fetchHomeStats() {
   };
 }
 
+/**
+ * Continue-watching feed for a given user, joined with content_items.
+ * Returns most-recently-touched items first, excluding completed.
+ */
+export type ContinueWatchingRow = {
+  content_item_id: string;
+  position_seconds: number;
+  duration_seconds: number | null;
+  completed: boolean;
+  updated_at: string;
+  content: ContentItem;
+  /** 0..1, how far into the video the user has watched. */
+  progress: number;
+};
+
+export async function fetchContinueWatching(
+  userId: string,
+  limit = 12
+): Promise<ContinueWatchingRow[]> {
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("video_progress")
+    .select(
+      `content_item_id, position_seconds, duration_seconds, completed, updated_at,
+       content:content_items(*)`
+    )
+    .eq("user_id", userId)
+    .eq("completed", false)
+    .gt("position_seconds", 5)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  const rows = (data || []) as Array<{
+    content_item_id: string;
+    position_seconds: number;
+    duration_seconds: number | null;
+    completed: boolean;
+    updated_at: string;
+    content: ContentItem | ContentItem[] | null;
+  }>;
+  return rows
+    .map((r) => {
+      // Supabase returns either an object or an array depending on the relationship.
+      const c = Array.isArray(r.content) ? r.content[0] : r.content;
+      if (!c) return null;
+      const dur = r.duration_seconds || c.duration_seconds || 0;
+      const progress = dur > 0 ? Math.min(1, r.position_seconds / dur) : 0;
+      return {
+        content_item_id: r.content_item_id,
+        position_seconds: r.position_seconds,
+        duration_seconds: dur || null,
+        completed: r.completed,
+        updated_at: r.updated_at,
+        content: c,
+        progress,
+      } as ContinueWatchingRow;
+    })
+    .filter(Boolean) as ContinueWatchingRow[];
+}
