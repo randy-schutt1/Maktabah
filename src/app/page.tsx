@@ -19,7 +19,9 @@ import {
   fetchSeries,
   speakersByIds,
   fetchHomeStats,
+  fetchFeaturedHomeContent,
 } from "@/lib/queries";
+import { FeaturedContentCard } from "@/components/site/FeaturedContentCard";
 import { fetchSiteContent } from "@/lib/site-content";
 import { getCurrentUser } from "@/lib/supabase-server";
 import { ContinueWatchingRail } from "@/components/site/ContinueWatchingRail";
@@ -83,23 +85,33 @@ const circularCategories = [
 ];
 
 export default async function Home() {
-  const [series, stats, copy, user] = await Promise.all([
-    fetchSeries({ limit: 8 }),
-    fetchHomeStats(),
-    fetchSiteContent(),
-    getCurrentUser(),
-  ]);
+  const [featuredVideos, featuredSeriesAll, seriesFallback, stats, copy, user] =
+    await Promise.all([
+      fetchFeaturedHomeContent(),
+      fetchSeries({ featured: true, limit: 8 }),
+      fetchSeries({ limit: 8 }),
+      fetchHomeStats(),
+      fetchSiteContent(),
+      getCurrentUser(),
+    ]);
 
-  const speakerMap = await speakersByIds(series.map((s) => s.speaker_id));
+  // Prefer admin-curated featured series; fall back to first 4 alphabetical so
+  // the rail isn't empty if the curator hasn't picked any yet.
+  const seriesForRail =
+    featuredSeriesAll.length > 0 ? featuredSeriesAll : seriesFallback;
+  const featuredSeries = seriesForRail.slice(0, 4);
+
+  const speakerIds = [
+    ...featuredVideos.map((v) => v.speaker_id),
+    ...seriesForRail.map((s) => s.speaker_id),
+  ];
+  const speakerMap = await speakersByIds(speakerIds);
   const roadmap = getCuratedSeries("start-here-new-muslim");
 
   const heroHeadline = copy["home.hero.headline"]?.value || "Islamic knowledge, curated for you.";
   const heroSubhead =
     copy["home.hero.subhead"]?.value ||
     "Discover reliable talks, lectures and series from trusted scholars and institutions. No algorithm. Just knowledge that benefits.";
-
-  // Get 4 beautiful series to display on the home page matching the mockup.
-  const featuredSeries = series.slice(0, 4);
 
   return (
     <SiteShell>
@@ -154,6 +166,45 @@ export default async function Home() {
       {user && (
         <Container className="mt-10">
           <ContinueWatchingRail userId={user.id} variant="rail" />
+        </Container>
+      )}
+
+      {/* Featured videos (admin-curated bento rail) */}
+      {featuredVideos.length > 0 && (
+        <Container className="my-12">
+          <SectionHead
+            eyebrow="Hand-picked"
+            title="Featured this week"
+            action={
+              <Link
+                href="/search"
+                className="text-sm text-forest font-semibold hover:text-forest-deep transition flex items-center gap-1"
+              >
+                Browse all <ArrowRight size={14} />
+              </Link>
+            }
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 auto-rows-[minmax(0,1fr)]">
+            {featuredVideos.map((v, i) => (
+              <FeaturedContentCard
+                key={v.id}
+                large={i === 0 && featuredVideos.length >= 4}
+                item={{
+                  slug: v.slug,
+                  title: v.title,
+                  thumbnail_url: v.thumbnail_url,
+                  speaker_name: speakerMap.get(v.speaker_id || "")?.name,
+                  content_type: v.content_type,
+                  duration_seconds: v.duration_seconds,
+                  format: v.format,
+                  href:
+                    v.format === "Playlist" && v.series_id
+                      ? undefined
+                      : `/content/${v.slug}`,
+                }}
+              />
+            ))}
+          </div>
         </Container>
       )}
 

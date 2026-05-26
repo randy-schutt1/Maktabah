@@ -166,6 +166,16 @@ export async function deleteContent(formData: FormData) {
   revalidatePath("/search");
 }
 
+async function nextFeaturedOrder(sb: ReturnType<typeof getSupabaseAdmin>) {
+  const { data } = await sb
+    .from("content_items")
+    .select("home_featured_order")
+    .order("home_featured_order", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  return ((data?.home_featured_order as number | null) ?? 0) + 1;
+}
+
 export async function toggleContentFeatured(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
@@ -177,8 +187,20 @@ export async function toggleContentFeatured(formData: FormData) {
     .eq("id", id)
     .maybeSingle();
   const flag = !(data?.is_home_featured ?? false);
-  await sb.from("content_items").update({ is_home_featured: flag }).eq("id", id);
+  if (flag) {
+    const order = await nextFeaturedOrder(sb);
+    await sb
+      .from("content_items")
+      .update({ is_home_featured: true, home_featured_order: order })
+      .eq("id", id);
+  } else {
+    await sb
+      .from("content_items")
+      .update({ is_home_featured: false, home_featured_order: null })
+      .eq("id", id);
+  }
   revalidatePath("/admin/content");
+  revalidatePath("/admin/featured");
   revalidatePath("/");
 }
 
@@ -230,12 +252,26 @@ export async function bulkSetContentFeatured(formData: FormData) {
   const action = (formData.get("action") || "").toString();
   const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (!ids.length) return;
-  const flag = action === "feature";
   const sb = getSupabaseAdmin();
-  await sb
-    .from("content_items")
-    .update({ is_home_featured: flag })
-    .in("id", ids);
+  if (action === "feature") {
+    const startOrder = await nextFeaturedOrder(sb);
+    await Promise.all(
+      ids.map((id, i) =>
+        sb
+          .from("content_items")
+          .update({
+            is_home_featured: true,
+            home_featured_order: startOrder + i,
+          })
+          .eq("id", id)
+      )
+    );
+  } else {
+    await sb
+      .from("content_items")
+      .update({ is_home_featured: false, home_featured_order: null })
+      .in("id", ids);
+  }
   revalidatePath("/admin/featured");
   revalidatePath("/admin/content");
   revalidatePath("/");
