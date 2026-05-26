@@ -335,6 +335,42 @@ export async function moveFeaturedSeries(formData: FormData) {
   revalidatePath("/");
 }
 
+/** Rewrite the entire featured order from a drag-and-drop reorder. */
+async function reorderFeatured(
+  table: "content_items" | "series",
+  orderColumn: "home_featured_order" | "featured_order",
+  ids: string[]
+) {
+  if (!ids.length) return;
+  const sb = getSupabaseAdmin();
+  await Promise.all(
+    ids.map((id, i) =>
+      sb
+        .from(table)
+        .update({ [orderColumn]: i + 1 })
+        .eq("id", id)
+    )
+  );
+}
+
+export async function reorderFeaturedContent(formData: FormData) {
+  await requireAdmin();
+  const idsRaw = (formData.get("ids") || "").toString();
+  const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  await reorderFeatured("content_items", "home_featured_order", ids);
+  revalidatePath("/admin/featured");
+  revalidatePath("/");
+}
+
+export async function reorderFeaturedSeries(formData: FormData) {
+  await requireAdmin();
+  const idsRaw = (formData.get("ids") || "").toString();
+  const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  await reorderFeatured("series", "featured_order", ids);
+  revalidatePath("/admin/featured");
+  revalidatePath("/");
+}
+
 async function nextSeriesFeaturedOrder(sb: ReturnType<typeof getSupabaseAdmin>) {
   const { data } = await sb
     .from("series")

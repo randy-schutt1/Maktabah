@@ -9,6 +9,8 @@ import {
   bulkSetSeriesFeatured,
   moveFeaturedContent,
   moveFeaturedSeries,
+  reorderFeaturedContent,
+  reorderFeaturedSeries,
 } from "@/lib/admin-actions";
 import { fmtDuration } from "@/lib/utils";
 
@@ -152,6 +154,7 @@ export default async function AdminFeaturedPage({
           kind="videos"
           bulkAction={bulkSetContentFeatured}
           moveAction={moveFeaturedContent}
+          reorderAction={reorderFeaturedContent}
         />
       ) : (
         <FeaturedTable
@@ -159,6 +162,7 @@ export default async function AdminFeaturedPage({
           kind="series"
           bulkAction={bulkSetSeriesFeatured}
           moveAction={moveFeaturedSeries}
+          reorderAction={reorderFeaturedSeries}
         />
       )}
     </>
