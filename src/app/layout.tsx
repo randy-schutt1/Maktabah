@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   title: "Maktabah — Knowledge. Curated. Trusted.",
   description:
     "Find Islamic knowledge without the algorithm. A curated library of trusted lectures, series, and reminders organized by topic, speaker, and level.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
