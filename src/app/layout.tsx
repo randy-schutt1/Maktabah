@@ -18,6 +18,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://1maktabah.org"),
   title: "Maktabah — Knowledge. Curated. Trusted.",
   description:
     "Find Islamic knowledge without the algorithm. A curated library of trusted lectures, series, and reminders organized by topic, speaker, and level.",
@@ -25,6 +26,29 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
     apple: "/icon.svg",
+  },
+  openGraph: {
+    title: "Maktabah — Knowledge. Curated. Trusted.",
+    description:
+      "Find Islamic knowledge without the algorithm. A curated library of trusted lectures, series, and reminders organized by topic, speaker, and level.",
+    url: "https://1maktabah.org",
+    siteName: "Maktabah",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Maktabah — Knowledge. Curated. Trusted.",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Maktabah — Knowledge. Curated. Trusted.",
+    description:
+      "Find Islamic knowledge without the algorithm. A curated library of trusted lectures, series, and reminders organized by topic, speaker, and level.",
+    images: ["/twitter-image"],
   },
 };
 
