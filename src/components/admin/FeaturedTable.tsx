@@ -57,7 +57,9 @@ export function FeaturedTable({
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  // Default to the Featured view — this page is primarily for curation,
+  // and the reorder controls only make sense among featured rows.
+  const [filter, setFilter] = useState<Filter>("featured");
   const [isPending, startTransition] = useTransition();
 
   // Local view of the featured order so the row reorders instantly on drop;
@@ -142,7 +144,9 @@ export function FeaturedTable({
   );
 
   function neighborInfo(id: string) {
-    if (filter !== "featured") return { isFirst: true, isLast: true, visible: false };
+    // Arrows work for any featured row, regardless of which filter view
+    // the curator happens to be on — the reorder semantics are unambiguous
+    // because we always swap within the featured-only sequence.
     const idx = featuredIds.indexOf(id);
     return {
       isFirst: idx === 0,
