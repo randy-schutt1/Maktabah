@@ -174,12 +174,10 @@ Until the dashboard step is done emails still arrive from
 
 ### OAuth status
 
-The **Continue with Google** button renders and the action code is
-correct, but the provider is not yet enabled in Supabase Dashboard →
-Authentication → Providers. Setup walkthrough in
-[`docs/email-templates/README.md#4-google-oauth`](docs/email-templates/README.md).
-Clicking it today returns a friendly redirect error ("OAuth not
-configured for this provider") rather than a crash.
+**Google is live.** Provider enabled in Supabase Dashboard with
+Google's OAuth client ID; clicking **Continue with Google** on
+`/signin` or `/signup` now drives the full Google → Supabase →
+`/auth/callback` round-trip on `1maktabah.org`.
 
 Apple sign-in was deliberately skipped — the $99/yr Apple Developer
 account cost isn't worth it for the audience. The button was removed
@@ -206,8 +204,10 @@ Verified locally against the running dev server + real Supabase project:
 - [ ] End-to-end confirmation-email click → `/welcome` — requires SMTP
       to be wired up first. Code path verified, but no email currently
       arrives because SMTP isn't configured.
-- [ ] Google OAuth round-trip — requires provider credentials pasted
-      in Supabase Dashboard.
+- [x] Google OAuth round-trip — verified `https://brriajiqqbzyqjkxtotq.supabase.co/auth/v1/authorize?provider=google&...`
+      302-redirects to `accounts.google.com` with the configured
+      client ID and the correct `redirect_to` pointing at
+      `https://1maktabah.org/auth/callback`.
 
 ## Known follow-ups
 
