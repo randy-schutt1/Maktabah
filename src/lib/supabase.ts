@@ -18,14 +18,18 @@ export function getSupabase() {
  * unauthenticated user can reach.
  */
 export function getSupabaseAdmin() {
-  // Prefer the service role key (bypasses RLS, intended for admin actions).
-  // Falls back to anon key when the service role isn't configured yet —
-  // works because the permissive `mvp full ... write` policies on each table
-  // already allow anon writes. Tighten by removing those policies once
-  // SUPABASE_SERVICE_ROLE_KEY is set in production.
+  // Service-role client. Bypasses RLS — only call from server actions and
+  // admin page loaders that have already verified the caller is an admin
+  // (via requireAdmin() or the /admin proxy gate).
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const key = serviceKey || anonKey;
-  return createClient(url, key, {
+  if (!serviceKey) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is not set. Admin operations require the " +
+        "service role key. Add it from Supabase Dashboard → Project Settings " +
+        "→ API → service_role to .env.local and to Vercel env vars."
+    );
+  }
+  return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
