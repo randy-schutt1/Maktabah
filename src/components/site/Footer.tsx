@@ -9,7 +9,8 @@ const cols = [
     title: "Explore",
     links: [
       { label: "Topics", href: "/topics" },
-      { label: "Speakers", href: "/speakers" },
+      // Hidden 2026-05-26 — see Header.tsx.
+      // { label: "Speakers", href: "/speakers" },
       { label: "Series", href: "/series" },
       { label: "Recently Added", href: "/search?sort=recent" },
     ],
@@ -25,7 +26,8 @@ const cols = [
   {
     title: "Support",
     links: [
-      { label: "Support Us", href: "/donate" },
+      // Hidden 2026-05-26 — see Header.tsx.
+      // { label: "Support Us", href: "/donate" },
       { label: "Feedback", href: "/feedback" },
       { label: "Contact", href: "/contact" },
     ],

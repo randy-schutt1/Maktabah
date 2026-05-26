@@ -11,11 +11,13 @@ import { signOutUser } from "@/lib/user-auth-actions";
 const nav = [
   { label: "Home", href: "/" },
   { label: "Topics", href: "/topics" },
-  { label: "Speakers", href: "/speakers" },
+  // Hidden 2026-05-26 — re-enable once Speakers page redesign lands.
+  // { label: "Speakers", href: "/speakers" },
   { label: "Series", href: "/series" },
   { label: "About", href: "/about" },
   { label: "Feedback", href: "/feedback" },
-  { label: "Support Us", href: "/donate" },
+  // Hidden 2026-05-26 — re-enable once Support Us page is ready.
+  // { label: "Support Us", href: "/donate" },
 ];
 
 type HeaderProps = {
