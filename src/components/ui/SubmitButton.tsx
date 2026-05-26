@@ -57,7 +57,7 @@ type IconBtnProps = {
 };
 
 /**
- * A submit button styled like a custom OAuth provider button (Google/Apple).
+ * A submit button styled like a custom OAuth provider button (Google).
  * Renders a plain <button> so callers control the look entirely.
  */
 export function OAuthSubmit({

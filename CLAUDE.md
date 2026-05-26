@@ -110,8 +110,10 @@ The public sign-in / sign-up experience is now production-shaped end to end.
 Everything that requires a dashboard / DNS / SMTP step lives in the operator
 runbook at [`docs/email-templates/README.md`](docs/email-templates/README.md) —
 that file is the source of truth for: Supabase Site URL + redirect allow-list,
-Resend SMTP config, branded email templates, and Google / Apple OAuth setup.
+Resend SMTP config, branded email templates, and Google OAuth setup.
 This section is just the index.
+
+Custom domain (registered through Vercel): **`1maktabah.org`**.
 
 ### Pages & flows
 
@@ -132,13 +134,13 @@ This section is just the index.
 - `signUpAction` — passes `emailRedirectTo: ${NEXT_PUBLIC_SITE_URL}/auth/callback?next=…`; redirects to `/signup/check-email`. Also catches Supabase's `identities: []` shape and bounces to `/signin` with an "account already exists" message (belt-and-braces — Supabase increasingly returns the same shape for new vs existing emails to prevent enumeration).
 - `signInAction` — maps `invalid login credentials` and `email not confirmed` to friendly copy.
 - `requestPasswordResetAction` / `updatePasswordAction` — the new reset flow.
-- `signInWithGoogle` / `signInWithApple` — reads `NEXT_PUBLIC_SITE_URL` to build the OAuth redirect.
+- `signInWithGoogle` — reads `NEXT_PUBLIC_SITE_URL` to build the OAuth redirect. Apple sign-in was intentionally not implemented (requires a $99/yr Apple Developer account).
 
 ### Loading + validation polish
 
 - `src/components/ui/SubmitButton.tsx` — generic `<SubmitButton>` and `<OAuthSubmit>` use `useFormStatus()` to show "Signing you in…" / "Redirecting to Google…" while server actions run. Used on every auth form.
 - Inputs have `autoComplete` hints (`email`, `current-password`, `new-password`, `name`) for password managers.
-- OAuth buttons render proper Google and Apple glyphs (inline SVG), not text initials.
+- The single OAuth button (Google) renders the official Google glyph (inline SVG).
 
 ### Env vars
 
@@ -148,7 +150,7 @@ This section is just the index.
 NEXT_PUBLIC_SUPABASE_URL=…
 NEXT_PUBLIC_SUPABASE_ANON_KEY=…
 SUPABASE_SERVICE_ROLE_KEY=…          # matched-ref check enforced in src/lib/supabase.ts
-NEXT_PUBLIC_SITE_URL=…               # local: http://localhost:4400 ; prod: https://maktabah-theta.vercel.app
+NEXT_PUBLIC_SITE_URL=…               # local: http://localhost:4400 ; prod: https://1maktabah.org
 ```
 
 `NEXT_PUBLIC_SITE_URL` is required — auth redirects break without it.
@@ -165,20 +167,23 @@ Georgia serif headings (universal-safe font fallback for Outlook).
 
 ### SMTP
 
-Custom SMTP via **Resend**, sending from `team@1maktabah.com`. Steps in
+Custom SMTP via **Resend**, sending from `team@1maktabah.org`. Steps in
 [`docs/email-templates/README.md#3-custom-smtp-via-resend`](docs/email-templates/README.md).
 Until the dashboard step is done emails still arrive from
 `mail.app.supabase.io` — branded HTML, but wrong From header.
 
 ### OAuth status
 
-Google + Apple buttons render and the action code is correct, but the
-providers are not yet enabled in Supabase Dashboard → Authentication →
-Providers. Setup walkthroughs (Google Cloud Console + Apple Developer
-Services ID) are in
-[`docs/email-templates/README.md#4-google--apple-oauth`](docs/email-templates/README.md).
-Clicking the buttons today returns a friendly redirect error
-("OAuth not configured for this provider") rather than a crash.
+The **Continue with Google** button renders and the action code is
+correct, but the provider is not yet enabled in Supabase Dashboard →
+Authentication → Providers. Setup walkthrough in
+[`docs/email-templates/README.md#4-google-oauth`](docs/email-templates/README.md).
+Clicking it today returns a friendly redirect error ("OAuth not
+configured for this provider") rather than a crash.
+
+Apple sign-in was deliberately skipped — the $99/yr Apple Developer
+account cost isn't worth it for the audience. The button was removed
+from the UI; only Google + email/password are offered.
 
 ### Smoke-test results (2026-05-26)
 
@@ -201,8 +206,8 @@ Verified locally against the running dev server + real Supabase project:
 - [ ] End-to-end confirmation-email click → `/welcome` — requires SMTP
       to be wired up first. Code path verified, but no email currently
       arrives because SMTP isn't configured.
-- [ ] Google / Apple OAuth round-trip — requires provider credentials
-      pasted in Supabase Dashboard.
+- [ ] Google OAuth round-trip — requires provider credentials pasted
+      in Supabase Dashboard.
 
 ## Known follow-ups
 

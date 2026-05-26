@@ -5,8 +5,8 @@ repo handles auth correctly, but a human still has to do the dashboard /
 DNS / SMTP work that can't be automated. This file is the source of truth
 for those steps.
 
-Domain in use: **`1maktabah.com`** (chosen 2026-05-26).
-Production site: `https://maktabah-theta.vercel.app`.
+Custom domain: **`1maktabah.org`** (registered through Vercel, 2026-05-26).
+Vercel default deployment URL: `https://maktabah-theta.vercel.app`.
 Supabase project ref: `brriajiqqbzyqjkxtotq` (org "Personal Projects").
 
 ---
@@ -17,17 +17,23 @@ Supabase Dashboard → **Authentication → URL Configuration**:
 
 | Field | Value |
 |---|---|
-| Site URL | `https://maktabah-theta.vercel.app` |
-| Additional Redirect URLs | `https://maktabah-theta.vercel.app/**`<br>`http://localhost:4400/**` |
+| Site URL | `https://1maktabah.org` |
+| Additional Redirect URLs | `https://1maktabah.org/**`<br>`https://www.1maktabah.org/**`<br>`https://maktabah-theta.vercel.app/**`<br>`http://localhost:4400/**` |
 
-Both wildcard patterns are required — Supabase only redirects to URLs that
+All four patterns are required — Supabase only redirects to URLs that
 match the list, and our `emailRedirectTo` is `/auth/callback?next=...`.
-
-Once you wire up a custom domain (e.g. `app.1maktabah.com`), add it to both
-the Site URL and the Redirect URLs list.
+Keeping the `vercel.app` entry means Vercel preview deploys also work
+for auth testing.
 
 Also set this in **Vercel → Project → Settings → Environment Variables**
-(Production *and* Preview):
+(Production):
+
+```
+NEXT_PUBLIC_SITE_URL=https://1maktabah.org
+```
+
+For Preview, set it to the Vercel default so emails sent during preview
+testing land on the preview deploy:
 
 ```
 NEXT_PUBLIC_SITE_URL=https://maktabah-theta.vercel.app
@@ -99,18 +105,18 @@ and the free tier (3,000 emails / month) covers Maktabah's launch volume.
 ### A. Verify the sending domain in Resend
 
 1. Sign up at <https://resend.com/signup>.
-2. **Resend Dashboard → Domains → Add Domain** → enter `1maktabah.com`.
+2. **Resend Dashboard → Domains → Add Domain** → enter `1maktabah.org`.
 3. Resend gives you DNS records (one SPF `TXT`, three DKIM `CNAME`s,
    and an optional DMARC `TXT`). Add them at the registrar where
-   `1maktabah.com`'s DNS lives.
+   `1maktabah.org`'s DNS lives.
 4. Wait for verification (usually a few minutes; up to 24 hours).
-5. Once verified, you can send from any address `*@1maktabah.com`.
+5. Once verified, you can send from any address `*@1maktabah.org`.
 
 ### B. Mint SMTP credentials
 
 In Resend Dashboard → **API Keys → Create API Key** → name it
 "Maktabah / Supabase SMTP" → choose **Full access** (or `Sending access`
-restricted to `1maktabah.com`). Save the `re_…` key somewhere safe.
+restricted to `1maktabah.org`). Save the `re_…` key somewhere safe.
 
 Resend's SMTP server:
 
@@ -128,7 +134,7 @@ Supabase Dashboard → **Project Settings → Auth → SMTP Settings** →
 
 | Field | Value |
 |---|---|
-| Sender email | `team@1maktabah.com` |
+| Sender email | `team@1maktabah.org` |
 | Sender name | `Maktabah` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
@@ -137,21 +143,21 @@ Supabase Dashboard → **Project Settings → Auth → SMTP Settings** →
 | Password | the API key from step B |
 
 Hit **Save**. Supabase will route every auth email through Resend, so the
-"From" header is `Maktabah <team@1maktabah.com>` and the templates above
+"From" header is `Maktabah <team@1maktabah.org>` and the templates above
 render properly. Verify by signing up with a fresh address — the email
-should arrive **from `team@1maktabah.com`**, not from
+should arrive **from `team@1maktabah.org`**, not from
 `mail.app.supabase.io`.
 
 > If you'd rather use a different mailbox prefix
-> (`noreply@1maktabah.com`, `salaam@1maktabah.com`, etc.), just change
+> (`noreply@1maktabah.org`, `salaam@1maktabah.org`, etc.), just change
 > the **Sender email** field — Resend authenticates the whole domain.
 
 ### D. Don't forget DMARC
 
-Resend's setup wizard recommends a `_dmarc.1maktabah.com` `TXT` record:
+Resend's setup wizard recommends a `_dmarc.1maktabah.org` `TXT` record:
 
 ```
-v=DMARC1; p=none; rua=mailto:dmarc@1maktabah.com;
+v=DMARC1; p=none; rua=mailto:dmarc@1maktabah.org;
 ```
 
 `p=none` is "monitor only". Start there. Tighten to `p=quarantine` then
@@ -159,14 +165,18 @@ v=DMARC1; p=none; rua=mailto:dmarc@1maktabah.com;
 
 ---
 
-## 4. Google + Apple OAuth
+## 4. Google OAuth
 
-The app code is wired up correctly (`signInWithGoogle`, `signInWithApple`
-in `src/lib/user-auth-actions.ts`); both buttons appear on
-`/signin` and `/signup`. They will 500 (or show a friendly error redirect)
-until the providers are enabled in the Supabase Dashboard.
+The app code is wired up (`signInWithGoogle` in
+`src/lib/user-auth-actions.ts`); the **Continue with Google** button
+appears on `/signin` and `/signup`. It returns a friendly redirect error
+until Google is enabled in the Supabase Dashboard.
 
-### Google
+> **No Apple sign-in.** Sign in with Apple was deliberately skipped — it
+> requires a $99/yr Apple Developer account. The button has been removed
+> from the UI; only Google is offered alongside email/password.
+
+### Google setup
 
 1. Go to <https://console.cloud.google.com/apis/credentials>.
 2. Create OAuth client ID → Application type **Web application**.
@@ -180,30 +190,9 @@ until the providers are enabled in the Supabase Dashboard.
 5. In Supabase Dashboard → **Authentication → Providers → Google** →
    toggle on, paste Client ID + Secret, save.
 
-### Apple
-
-1. Apple Developer account required ($99/yr).
-2. <https://developer.apple.com/account/resources/identifiers/list/serviceId>
-   → register a new **Services ID** (e.g. `com.maktabah.signin`).
-3. Enable **Sign In with Apple**. Configure:
-   - **Primary App ID**: your existing app ID, or create one.
-   - **Domains**: `brriajiqqbzyqjkxtotq.supabase.co`
-   - **Return URLs**:
-     ```
-     https://brriajiqqbzyqjkxtotq.supabase.co/auth/v1/callback
-     ```
-4. Generate a **Sign in with Apple key** (private `.p8`). Save the Key ID
-   and the Team ID.
-5. Supabase Dashboard → **Authentication → Providers → Apple** → toggle on:
-   - **Services ID**: `com.maktabah.signin`
-   - **Team ID**: from the Apple Developer portal
-   - **Key ID**: the one you generated
-   - **Private key**: paste the `.p8` contents
-
-Once both are saved, the OAuth buttons on `/signin` and `/signup` will
-work end-to-end. The callback handler (`src/app/auth/callback/route.ts`)
-already exchanges the code for a session and routes the user back to
-`next`.
+Once saved, the **Continue with Google** button works end-to-end. The
+callback handler (`src/app/auth/callback/route.ts`) already exchanges
+the code for a session and routes the user back to `next`.
 
 ---
 
@@ -213,7 +202,7 @@ Run these against the live production deployment **after** the steps
 above are done:
 
 - [ ] Sign up with a fresh `+test@gmail.com` alias → confirmation email
-      arrives **from `team@1maktabah.com`**, with the branded HTML.
+      arrives **from `team@1maktabah.org`**, with the branded HTML.
 - [ ] Click the confirmation link → land on `/welcome`, see the
       "As-salāmu ʿalaykum, Welcome to Maktabah" splash.
 - [ ] Sign out via the header menu.
@@ -226,8 +215,6 @@ above are done:
 - [ ] Sign in before confirming a new account → friendly "please
       confirm your email" error.
 - [ ] Click **Continue with Google** → end up signed in (after provider
-      setup).
-- [ ] Click **Continue with Apple** → end up signed in (after provider
       setup).
 
 If anything fails, the most likely causes are:

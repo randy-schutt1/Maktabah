@@ -5,7 +5,7 @@ import { getSupabaseServer } from "@/lib/supabase-server";
 /**
  * Auth callback. Handles three shapes of incoming link:
  *
- *   1. OAuth (Google/Apple)      → `?code=...`
+ *   1. OAuth (Google)            → `?code=...`
  *   2. Email confirmation / magic link / recovery / email-change
  *      (when the Supabase email template links here directly)
  *                                → `?token_hash=...&type=signup|recovery|email|magiclink|email_change`

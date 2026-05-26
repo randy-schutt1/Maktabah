@@ -5,11 +5,7 @@ import { Container } from "@/components/site/Container";
 import { Input } from "@/components/ui/Input";
 import { SubmitButton, OAuthSubmit } from "@/components/ui/SubmitButton";
 import { getCurrentUser } from "@/lib/supabase-server";
-import {
-  signUpAction,
-  signInWithGoogle,
-  signInWithApple,
-} from "@/lib/user-auth-actions";
+import { signUpAction, signInWithGoogle } from "@/lib/user-auth-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -85,26 +81,15 @@ export default async function SignUpPage({
               <div className="flex-1 h-px bg-line" />
             </div>
 
-            <div className="space-y-2">
-              <form action={signInWithGoogle}>
-                <input type="hidden" name="next" value={next} />
-                <OAuthSubmit
-                  pendingLabel="Redirecting to Google…"
-                  className="border border-line-strong bg-card text-ink hover:bg-cream-2"
-                >
-                  <GoogleIcon /> Continue with Google
-                </OAuthSubmit>
-              </form>
-              <form action={signInWithApple}>
-                <input type="hidden" name="next" value={next} />
-                <OAuthSubmit
-                  pendingLabel="Redirecting to Apple…"
-                  className="bg-ink text-cream hover:bg-ink/90"
-                >
-                  <AppleIcon /> Continue with Apple
-                </OAuthSubmit>
-              </form>
-            </div>
+            <form action={signInWithGoogle}>
+              <input type="hidden" name="next" value={next} />
+              <OAuthSubmit
+                pendingLabel="Redirecting to Google…"
+                className="border border-line-strong bg-card text-ink hover:bg-cream-2"
+              >
+                <GoogleIcon /> Continue with Google
+              </OAuthSubmit>
+            </form>
           </div>
 
           <p className="text-center text-sm text-ink-muted mt-6">
@@ -154,10 +139,3 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" fill="currentColor">
-      <path d="M11.624 8.5c-.026-2.49 2.034-3.682 2.128-3.74-1.161-1.697-2.964-1.93-3.6-1.953-1.523-.157-2.985.91-3.762.91-.78 0-1.97-.886-3.241-.86C1.51 2.882.005 3.857-.815 5.295c-1.681 2.91-.428 7.21 1.21 9.573.806 1.158 1.748 2.456 2.985 2.41 1.207-.05 1.66-.78 3.118-.78 1.456 0 1.866.78 3.14.75 1.298-.024 2.118-1.175 2.91-2.338.926-1.345 1.31-2.659 1.328-2.727-.028-.013-2.546-.985-2.572-3.682zm-2.47-6.78c.66-.81 1.108-1.93.985-3.05-.953.04-2.106.642-2.79 1.45-.611.713-1.149 1.857-1.005 2.95 1.064.082 2.146-.54 2.81-1.35z" />
-    </svg>
-  );
-}

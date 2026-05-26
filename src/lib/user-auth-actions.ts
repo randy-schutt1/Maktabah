@@ -134,7 +134,7 @@ export async function updatePasswordAction(formData: FormData) {
 }
 
 /** OAuth sign-in. Internal helper used by the provider-specific actions below. */
-async function startOAuth(provider: "google" | "apple", next: string) {
+async function startOAuth(provider: "google", next: string) {
   const sb = await getSupabaseServer();
   // Next.js doesn't expose request headers in server actions trivially —
   // rely on NEXT_PUBLIC_SITE_URL or fall back to a relative path Supabase will resolve.
@@ -154,11 +154,6 @@ async function startOAuth(provider: "google" | "apple", next: string) {
 export async function signInWithGoogle(formData: FormData) {
   const next = String(formData.get("next") || "/") || "/";
   await startOAuth("google", next);
-}
-
-export async function signInWithApple(formData: FormData) {
-  const next = String(formData.get("next") || "/") || "/";
-  await startOAuth("apple", next);
 }
 
 /** Sign out the current user. */
