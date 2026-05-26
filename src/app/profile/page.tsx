@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; password_updated?: string }>;
 }) {
   const sb = await getSupabaseServer();
   const {
@@ -65,6 +65,11 @@ export default async function ProfilePage({
             {params.saved && (
               <div className="rounded-md bg-forest-faint border border-forest/15 text-forest text-xs font-medium p-3">
                 Profile saved.
+              </div>
+            )}
+            {params.password_updated && (
+              <div className="rounded-md bg-forest-faint border border-forest/15 text-forest text-xs font-medium p-3">
+                Password updated. You&apos;re signed in with your new password now.
               </div>
             )}
             {params.error && (
