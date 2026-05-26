@@ -48,8 +48,17 @@ export async function fetchSpeakerBySlug(slug: string) {
 
 export async function fetchSeries(opts?: { featured?: boolean; limit?: number }) {
   const sb = getSupabase();
-  let q = sb.from("series").select("*").eq("is_active", true).order("title");
-  if (opts?.featured) q = q.eq("is_featured", true);
+  let q = sb.from("series").select("*").eq("is_active", true);
+  if (opts?.featured) {
+    // Featured series respect the curator's manual order; un-ordered rows
+    // (newly featured before ordering was assigned) fall to the end alphabetically.
+    q = q
+      .eq("is_featured", true)
+      .order("featured_order", { ascending: true, nullsFirst: false })
+      .order("title");
+  } else {
+    q = q.order("title");
+  }
   if (opts?.limit) q = q.limit(opts.limit);
   const { data } = await q;
   return (data || []) as Series[];

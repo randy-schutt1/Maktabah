@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Star, Search } from "lucide-react";
+import { Star, Search, ArrowUp, ArrowDown } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Thumbnail } from "@/components/site/Thumbnail";
@@ -14,16 +14,19 @@ export type FeaturedRow = {
   speaker_name: string | null;
   meta: string | null; // e.g. "37 episodes" or "Lecture · 32m"
   is_featured: boolean;
+  featured_order: number | null;
 };
 
 export function FeaturedTable({
   rows,
   kind,
   bulkAction,
+  moveAction,
 }: {
   rows: FeaturedRow[];
   kind: "videos" | "series";
   bulkAction: (formData: FormData) => Promise<void>;
+  moveAction: (formData: FormData) => Promise<void>;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
@@ -32,7 +35,7 @@ export function FeaturedTable({
 
   const filteredRows = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows.filter((r) => {
+    const matched = rows.filter((r) => {
       if (filter === "featured" && !r.is_featured) return false;
       if (filter === "unfeatured" && r.is_featured) return false;
       if (!q) return true;
@@ -41,7 +44,39 @@ export function FeaturedTable({
         (r.speaker_name?.toLowerCase().includes(q) ?? false)
       );
     });
+    // When the "featured" filter is on, sort by curator order so the
+    // reorder arrows operate on a stable, visible sequence.
+    if (filter === "featured") {
+      return [...matched].sort(
+        (a, b) =>
+          (a.featured_order ?? Number.MAX_SAFE_INTEGER) -
+          (b.featured_order ?? Number.MAX_SAFE_INTEGER)
+      );
+    }
+    return matched;
   }, [rows, query, filter]);
+
+  function move(id: string, direction: "up" | "down") {
+    const fd = new FormData();
+    fd.set("id", id);
+    fd.set("direction", direction);
+    startTransition(async () => {
+      await moveAction(fd);
+    });
+  }
+
+  const featuredVisible =
+    filter === "featured"
+      ? filteredRows
+      : filteredRows.filter((r) => r.is_featured);
+  function neighborInfo(id: string) {
+    const idx = featuredVisible.findIndex((r) => r.id === id);
+    return {
+      isFirst: idx === 0,
+      isLast: idx === featuredVisible.length - 1,
+      visible: idx >= 0,
+    };
+  }
 
   const allVisibleSelected =
     filteredRows.length > 0 &&
@@ -145,12 +180,13 @@ export function FeaturedTable({
               <th className="text-left px-3 py-3">Speaker</th>
               <th className="text-left px-3 py-3">Details</th>
               <th className="text-left px-3 py-3">Featured</th>
+              <th className="text-right px-3 py-3 w-28">Order</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {filteredRows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-12 text-center text-ink-muted">
+                <td colSpan={6} className="px-4 py-12 text-center text-ink-muted">
                   Nothing matches these filters.
                 </td>
               </tr>
@@ -199,6 +235,43 @@ export function FeaturedTable({
                       ) : (
                         <span className="text-ink-faint text-xs">—</span>
                       )}
+                    </td>
+                    <td
+                      className="px-3 py-3 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {(() => {
+                        if (!r.is_featured) {
+                          return <span className="text-ink-faint text-xs">—</span>;
+                        }
+                        const { isFirst, isLast, visible } = neighborInfo(r.id);
+                        const showArrows = visible && filter === "featured";
+                        return (
+                          <div className="inline-flex items-center gap-1.5">
+                            <span className="text-[11px] tabular-nums text-ink-muted min-w-[20px] text-right">
+                              {r.featured_order ?? "—"}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Move up"
+                              disabled={!showArrows || isFirst || isPending}
+                              onClick={() => move(r.id, "up")}
+                              className="h-7 w-7 grid place-items-center rounded border border-line-strong bg-card text-ink hover:bg-cream-2 disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                              <ArrowUp size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label="Move down"
+                              disabled={!showArrows || isLast || isPending}
+                              onClick={() => move(r.id, "down")}
+                              className="h-7 w-7 grid place-items-center rounded border border-line-strong bg-card text-ink hover:bg-cream-2 disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                              <ArrowDown size={13} />
+                            </button>
+                          </div>
+                        );
+                      })()}
                     </td>
                   </tr>
                 );

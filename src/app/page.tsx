@@ -26,7 +26,6 @@ import { fetchSiteContent } from "@/lib/site-content";
 import { getCurrentUser } from "@/lib/supabase-server";
 import { ContinueWatchingRail } from "@/components/site/ContinueWatchingRail";
 import { getCuratedSeries } from "@/lib/curated";
-import { fmtDurationHuman } from "@/lib/utils";
 import { Thumbnail } from "@/components/site/Thumbnail";
 import { Badge } from "@/components/ui/Badge";
 
@@ -328,11 +327,8 @@ export default async function Home() {
                   >
                     <Bookmark size={13} />
                   </div>
-                  {s.estimated_total_duration_seconds && (
-                    <div className="absolute bottom-3 right-3 rounded bg-ink/80 px-1.5 py-0.5 text-[10px] text-cream font-medium">
-                      {fmtDurationHuman(s.estimated_total_duration_seconds)}
-                    </div>
-                  )}
+                  {/* Cumulative series duration intentionally hidden —
+                      episode count above is the friendlier signal. */}
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
                   <h3 className="serif text-lg font-semibold text-ink group-hover:text-forest line-clamp-1 leading-snug">

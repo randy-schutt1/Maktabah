@@ -4,6 +4,10 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import {
+  SortableHeader,
+  parseSort,
+} from "@/components/admin/SortableHeader";
 import { getSupabaseAdmin } from "@/lib/supabase";
 import { speakersByIds } from "@/lib/queries";
 import { deleteContent, toggleContentFeatured, publishContent } from "@/lib/admin-actions";
@@ -13,13 +17,30 @@ import type { ContentItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function AllContent() {
+const CONTENT_SORTABLE = [
+  "title",
+  "content_type",
+  "duration_seconds",
+  "publication_status",
+  "updated_at",
+] as const;
+
+export default async function AllContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ sort?: string; dir?: string }>;
+}) {
   await requireAdmin();
+  const raw = await searchParams;
+  const { sort, dir } = parseSort(raw, CONTENT_SORTABLE, {
+    sort: "updated_at",
+    dir: "desc",
+  });
   const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("*")
-    .order("updated_at", { ascending: false })
+    .order(sort, { ascending: dir === "asc", nullsFirst: false })
     .limit(100);
   const items = (data || []) as ContentItem[];
   const speakers = await speakersByIds(items.map((i) => i.speaker_id));
@@ -48,12 +69,44 @@ export default async function AllContent() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-cream-2 text-ink-muted text-xs uppercase tracking-wider">
-              <th className="text-left px-4 py-3">Content</th>
+              <SortableHeader
+                label="Content"
+                field="title"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/content"
+                className="px-4"
+              />
               <th className="text-left px-3 py-3">Speaker</th>
-              <th className="text-left px-3 py-3">Type</th>
-              <th className="text-left px-3 py-3">Duration</th>
-              <th className="text-left px-3 py-3">Status</th>
-              <th className="text-left px-3 py-3">Updated</th>
+              <SortableHeader
+                label="Type"
+                field="content_type"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/content"
+              />
+              <SortableHeader
+                label="Duration"
+                field="duration_seconds"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/content"
+              />
+              <SortableHeader
+                label="Status"
+                field="publication_status"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/content"
+              />
+              <SortableHeader
+                label="Updated"
+                field="updated_at"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/content"
+                defaultDir="desc"
+              />
               <th className="px-3 py-3"></th>
             </tr>
           </thead>

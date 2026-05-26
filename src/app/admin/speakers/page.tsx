@@ -2,14 +2,36 @@ import Link from "next/link";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { fetchSpeakers } from "@/lib/queries";
+import {
+  SortableHeader,
+  parseSort,
+} from "@/components/admin/SortableHeader";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { deleteSpeaker } from "@/lib/admin-actions";
 import { Plus, Edit3, Trash2 } from "lucide-react";
+import type { Speaker } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSpeakersPage() {
-  const speakers = await fetchSpeakers();
+const SPEAKER_SORTABLE = ["name", "short_role", "affiliation"] as const;
+
+export default async function AdminSpeakersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sort?: string; dir?: string }>;
+}) {
+  const raw = await searchParams;
+  const { sort, dir } = parseSort(raw, SPEAKER_SORTABLE, {
+    sort: "name",
+    dir: "asc",
+  });
+  const sb = getSupabaseAdmin();
+  const { data } = await sb
+    .from("speakers")
+    .select("*")
+    .eq("is_active", true)
+    .order(sort, { ascending: dir === "asc", nullsFirst: false });
+  const speakers = (data || []) as Speaker[];
   return (
     <>
       <AdminTopbar subtitle="Manage Speakers" />
@@ -28,9 +50,28 @@ export default async function AdminSpeakersPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-cream-2 text-ink-muted text-xs uppercase tracking-wider">
-              <th className="text-left px-4 py-3">Speaker</th>
-              <th className="text-left px-3 py-3">Role</th>
-              <th className="text-left px-3 py-3">Affiliation</th>
+              <SortableHeader
+                label="Speaker"
+                field="name"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/speakers"
+                className="px-4"
+              />
+              <SortableHeader
+                label="Role"
+                field="short_role"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/speakers"
+              />
+              <SortableHeader
+                label="Affiliation"
+                field="affiliation"
+                currentSort={sort}
+                currentDir={dir}
+                basePath="/admin/speakers"
+              />
               <th className="text-left px-3 py-3">Topics</th>
               <th className="px-3 py-3 w-px"></th>
             </tr>

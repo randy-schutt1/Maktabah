@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BadgeCheck, Play, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Thumbnail } from "./Thumbnail";
-import { fmtDurationHuman } from "@/lib/utils";
 import type { Series } from "@/lib/types";
 
 export function SeriesCard({
@@ -21,9 +20,6 @@ export function SeriesCard({
   } else if (series.total_episodes > 15) {
     badgeLabel = "POPULAR";
     badgeColor = "bg-amber-600 text-cream";
-  } else if (series.estimated_total_duration_seconds && series.estimated_total_duration_seconds > 30000) {
-    badgeLabel = "TRENDING";
-    badgeColor = "bg-teal-600 text-cream";
   }
 
   return (
@@ -72,8 +68,10 @@ export function SeriesCard({
             <span>Curated Series</span>
           </div>
           
-          {/* Metadata Grid */}
-          <div className="grid grid-cols-4 gap-1 py-2 px-1 rounded-lg bg-paper border border-line/60 text-center mb-4">
+          {/* Metadata Grid — Duration intentionally omitted (cumulative
+              runtime intimidates viewers; episode count + level are the
+              signals that actually help them decide). */}
+          <div className="grid grid-cols-3 gap-1 py-2 px-1 rounded-lg bg-paper border border-line/60 text-center mb-4">
             <div>
               <div className="text-[9px] uppercase tracking-wider text-ink-faint leading-none font-semibold scale-90">Level</div>
               <div className="text-[10px] font-bold text-ink mt-1 truncate">{series.level || "General"}</div>
@@ -81,18 +79,6 @@ export function SeriesCard({
             <div className="border-l border-line/60">
               <div className="text-[9px] uppercase tracking-wider text-ink-faint leading-none font-semibold scale-90">Episodes</div>
               <div className="text-[10px] font-bold text-ink mt-1">{series.total_episodes}</div>
-            </div>
-            <div className="border-l border-line/60">
-              <div className="text-[9px] uppercase tracking-wider text-ink-faint leading-none font-semibold scale-90">Duration</div>
-              <div className="text-[10px] font-bold text-ink mt-1 truncate px-0.5">
-                {series.estimated_total_duration_seconds
-                  ? fmtDurationHuman(series.estimated_total_duration_seconds)
-                      .replace("hours", "h")
-                      .replace("hour", "h")
-                      .replace("mins", "m")
-                      .replace("min", "m")
-                  : "N/A"}
-              </div>
             </div>
             <div className="border-l border-line/60">
               <div className="text-[9px] uppercase tracking-wider text-ink-faint leading-none font-semibold scale-90">Language</div>

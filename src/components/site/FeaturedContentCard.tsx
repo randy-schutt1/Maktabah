@@ -54,7 +54,10 @@ export function FeaturedContentCard({
             </Badge>
           )}
         </div>
-        {item.duration_seconds && (
+        {/* Suppress the duration badge on series/playlists — cumulative
+            durations like "42h" can discourage visitors. Single-video
+            content keeps the badge so viewers know it's a short watch. */}
+        {item.duration_seconds && item.format !== "Playlist" && (
           <div className="absolute top-3 right-3 rounded bg-ink/80 px-1.5 py-0.5 text-[11px] text-cream font-medium">
             {fmtDuration(item.duration_seconds)}
           </div>

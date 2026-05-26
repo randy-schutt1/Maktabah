@@ -280,15 +280,94 @@ export async function bulkSetContentFeatured(formData: FormData) {
 /**
  * Mark/unmark a batch of series as featured.
  */
+/** Swap two featured rows' order values. Generic for content_items and series. */
+async function swapFeaturedOrder(
+  table: "content_items" | "series",
+  orderColumn: "home_featured_order" | "featured_order",
+  id: string,
+  direction: "up" | "down"
+) {
+  const sb = getSupabaseAdmin();
+  const { data: self } = await sb
+    .from(table)
+    .select(`id, ${orderColumn}`)
+    .eq("id", id)
+    .maybeSingle();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const selfOrder = (self as any)?.[orderColumn] as number | null;
+  if (selfOrder == null) return;
+
+  const neighbor = await sb
+    .from(table)
+    .select(`id, ${orderColumn}`)
+    .order(orderColumn, { ascending: direction === "down" })
+    .gt(orderColumn, direction === "down" ? selfOrder : -1)
+    .lt(orderColumn, direction === "up" ? selfOrder : 1_000_000_000)
+    .limit(1)
+    .maybeSingle();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const nRow = neighbor.data as any;
+  if (!nRow) return;
+
+  await Promise.all([
+    sb.from(table).update({ [orderColumn]: nRow[orderColumn] }).eq("id", id),
+    sb.from(table).update({ [orderColumn]: selfOrder }).eq("id", nRow.id),
+  ]);
+}
+
+export async function moveFeaturedContent(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const direction = formData.get("direction") === "up" ? "up" : "down";
+  if (!id) return;
+  await swapFeaturedOrder("content_items", "home_featured_order", id, direction);
+  revalidatePath("/admin/featured");
+  revalidatePath("/");
+}
+
+export async function moveFeaturedSeries(formData: FormData) {
+  await requireAdmin();
+  const id = stringOrNull(formData.get("id"));
+  const direction = formData.get("direction") === "up" ? "up" : "down";
+  if (!id) return;
+  await swapFeaturedOrder("series", "featured_order", id, direction);
+  revalidatePath("/admin/featured");
+  revalidatePath("/");
+}
+
+async function nextSeriesFeaturedOrder(sb: ReturnType<typeof getSupabaseAdmin>) {
+  const { data } = await sb
+    .from("series")
+    .select("featured_order")
+    .order("featured_order", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  return ((data?.featured_order as number | null) ?? 0) + 1;
+}
+
 export async function bulkSetSeriesFeatured(formData: FormData) {
   await requireAdmin();
   const idsRaw = (formData.get("ids") || "").toString();
   const action = (formData.get("action") || "").toString();
   const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (!ids.length) return;
-  const flag = action === "feature";
   const sb = getSupabaseAdmin();
-  await sb.from("series").update({ is_featured: flag }).in("id", ids);
+  if (action === "feature") {
+    const startOrder = await nextSeriesFeaturedOrder(sb);
+    await Promise.all(
+      ids.map((id, i) =>
+        sb
+          .from("series")
+          .update({ is_featured: true, featured_order: startOrder + i })
+          .eq("id", id)
+      )
+    );
+  } else {
+    await sb
+      .from("series")
+      .update({ is_featured: false, featured_order: null })
+      .in("id", ids);
+  }
   revalidatePath("/admin/featured");
   revalidatePath("/admin/series");
   revalidatePath("/");

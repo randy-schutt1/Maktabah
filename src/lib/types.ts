@@ -72,6 +72,7 @@ export type Series = {
   estimated_total_duration_seconds: number | null;
   is_active: boolean;
   is_featured: boolean;
+  featured_order: number | null;
 };
 
 export type ContentItem = {

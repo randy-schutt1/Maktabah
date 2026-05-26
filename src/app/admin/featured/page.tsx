@@ -7,6 +7,8 @@ import { speakersByIds } from "@/lib/queries";
 import {
   bulkSetContentFeatured,
   bulkSetSeriesFeatured,
+  moveFeaturedContent,
+  moveFeaturedSeries,
 } from "@/lib/admin-actions";
 import { fmtDuration } from "@/lib/utils";
 
@@ -27,10 +29,11 @@ export default async function AdminFeaturedPage({
   const { data: videoRows } = await sb
     .from("content_items")
     .select(
-      "id,title,slug,thumbnail_url,speaker_id,content_type,duration_seconds,is_home_featured,publication_status"
+      "id,title,slug,thumbnail_url,speaker_id,content_type,duration_seconds,is_home_featured,home_featured_order,publication_status"
     )
     .eq("publication_status", "published")
     .order("is_home_featured", { ascending: false })
+    .order("home_featured_order", { ascending: true, nullsFirst: false })
     .order("updated_at", { ascending: false })
     .limit(500);
 
@@ -40,10 +43,11 @@ export default async function AdminFeaturedPage({
   const { data: seriesRows } = await sb
     .from("series")
     .select(
-      "id,title,slug,thumbnail_url,speaker_id,total_episodes,is_featured,language,level,is_active"
+      "id,title,slug,thumbnail_url,speaker_id,total_episodes,is_featured,featured_order,language,level,is_active"
     )
     .eq("is_active", true)
     .order("is_featured", { ascending: false })
+    .order("featured_order", { ascending: true, nullsFirst: false })
     .order("title");
 
   const series = seriesRows || [];
@@ -64,6 +68,7 @@ export default async function AdminFeaturedPage({
       content_type: string | null;
       duration_seconds: number | null;
       is_home_featured: boolean | null;
+      home_featured_order: number | null;
     }) => ({
       id: v.id,
       title: v.title,
@@ -74,6 +79,7 @@ export default async function AdminFeaturedPage({
         .filter(Boolean)
         .join(" · ") || null,
       is_featured: !!v.is_home_featured,
+      featured_order: v.home_featured_order ?? null,
     })
   );
 
@@ -86,6 +92,7 @@ export default async function AdminFeaturedPage({
       speaker_id: string | null;
       total_episodes: number | null;
       is_featured: boolean | null;
+      featured_order: number | null;
       level: string | null;
       language: string | null;
     }) => ({
@@ -102,6 +109,7 @@ export default async function AdminFeaturedPage({
         .filter(Boolean)
         .join(" · ") || null,
       is_featured: !!s.is_featured,
+      featured_order: s.featured_order ?? null,
     })
   );
 
@@ -143,12 +151,14 @@ export default async function AdminFeaturedPage({
           rows={videoTable}
           kind="videos"
           bulkAction={bulkSetContentFeatured}
+          moveAction={moveFeaturedContent}
         />
       ) : (
         <FeaturedTable
           rows={seriesTable}
           kind="series"
           bulkAction={bulkSetSeriesFeatured}
+          moveAction={moveFeaturedSeries}
         />
       )}
     </>

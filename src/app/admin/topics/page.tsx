@@ -1,4 +1,5 @@
-import { Plus, Edit3, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Plus, Edit3, Trash2, ArrowUpDown } from "lucide-react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -8,7 +9,39 @@ import { topicLabel } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminTopicsPage() {
+const TOPIC_SORTS = {
+  name: { label: "Name (A→Z)", cmp: (a: Topic, b: Topic) => a.name.localeCompare(b.name) },
+  name_desc: { label: "Name (Z→A)", cmp: (a: Topic, b: Topic) => b.name.localeCompare(a.name) },
+  content_desc: {
+    label: "Most content first",
+    cmp: (a: Topic, b: Topic) => (b.content_count ?? 0) - (a.content_count ?? 0),
+  },
+  content_asc: {
+    label: "Least content first",
+    cmp: (a: Topic, b: Topic) => (a.content_count ?? 0) - (b.content_count ?? 0),
+  },
+  curator: {
+    label: "Curator order (default)",
+    cmp: (a: Topic, b: Topic) =>
+      (a.sort_order ?? 999) - (b.sort_order ?? 999) ||
+      a.name.localeCompare(b.name),
+  },
+} as const;
+type TopicSortKey = keyof typeof TOPIC_SORTS;
+
+// Imported lazily — keep at bottom of imports above.
+type Topic = Awaited<ReturnType<typeof fetchTopics>>[number];
+
+export default async function AdminTopicsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sort?: string }>;
+}) {
+  const raw = await searchParams;
+  const sortKey: TopicSortKey =
+    raw.sort && raw.sort in TOPIC_SORTS ? (raw.sort as TopicSortKey) : "curator";
+  const cmp = TOPIC_SORTS[sortKey].cmp;
+
   const topics = await fetchTopics();
   const groups = topics.reduce<Record<string, typeof topics>>((acc, t) => {
     const k = t.category_group || "Other";
@@ -16,6 +49,8 @@ export default async function AdminTopicsPage() {
     acc[k].push(t);
     return acc;
   }, {});
+  // Apply the selected sort within each group.
+  for (const list of Object.values(groups)) list.sort(cmp);
 
   return (
     <>
@@ -28,9 +63,34 @@ export default async function AdminTopicsPage() {
             {Object.keys(groups).length} groups.
           </p>
         </div>
-        <ButtonLink href="/admin/topics/new" variant="primary">
-          <Plus size={14} /> Add Topic
-        </ButtonLink>
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-1 text-xs text-ink-muted px-2">
+            <ArrowUpDown size={12} /> Sort within group
+          </div>
+          <div className="inline-flex rounded-md border border-line bg-card overflow-hidden">
+            {(
+              Object.entries(TOPIC_SORTS) as [TopicSortKey, { label: string }][]
+            ).map(([key, { label }]) => {
+              const active = sortKey === key;
+              return (
+                <Link
+                  key={key}
+                  href={key === "curator" ? "/admin/topics" : `/admin/topics?sort=${key}`}
+                  className={`px-2.5 py-1.5 text-[11px] font-medium transition ${
+                    active
+                      ? "bg-forest text-cream"
+                      : "text-ink-muted hover:text-ink hover:bg-cream-2"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+          <ButtonLink href="/admin/topics/new" variant="primary">
+            <Plus size={14} /> Add Topic
+          </ButtonLink>
+        </div>
       </div>
       <div className="grid md:grid-cols-2 gap-4 pb-12">
         {Object.entries(groups).map(([group, list]) => (
