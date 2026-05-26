@@ -182,6 +182,47 @@ export async function toggleContentFeatured(formData: FormData) {
   revalidatePath("/");
 }
 
+// ─── Bulk featured ───────────────────────────────────────────
+
+/**
+ * Mark/unmark a batch of content_items as home-featured.
+ * formData: ids (comma-separated UUIDs), action ('feature' | 'unfeature').
+ */
+export async function bulkSetContentFeatured(formData: FormData) {
+  await requireAdmin();
+  const idsRaw = (formData.get("ids") || "").toString();
+  const action = (formData.get("action") || "").toString();
+  const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (!ids.length) return;
+  const flag = action === "feature";
+  const sb = getSupabase();
+  await sb
+    .from("content_items")
+    .update({ is_home_featured: flag })
+    .in("id", ids);
+  revalidatePath("/admin/featured");
+  revalidatePath("/admin/content");
+  revalidatePath("/");
+}
+
+/**
+ * Mark/unmark a batch of series as featured.
+ */
+export async function bulkSetSeriesFeatured(formData: FormData) {
+  await requireAdmin();
+  const idsRaw = (formData.get("ids") || "").toString();
+  const action = (formData.get("action") || "").toString();
+  const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (!ids.length) return;
+  const flag = action === "feature";
+  const sb = getSupabase();
+  await sb.from("series").update({ is_featured: flag }).in("id", ids);
+  revalidatePath("/admin/featured");
+  revalidatePath("/admin/series");
+  revalidatePath("/");
+  revalidatePath("/topics");
+}
+
 export async function publishContent(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));

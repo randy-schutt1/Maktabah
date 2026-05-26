@@ -76,10 +76,6 @@ export default async function AdminLogin({
             Sign in
           </Button>
         </form>
-        <p className="mt-6 text-[11px] text-ink-faint text-center">
-          Credentials live in <code>.env.local</code> as <code>ADMIN_EMAIL</code> and{" "}
-          <code>ADMIN_PASSWORD</code>.
-        </p>
       </div>
     </main>
   );

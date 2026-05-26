@@ -18,6 +18,7 @@ import {
   Settings,
   LogOut,
   HelpCircle,
+  Star,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ function sections(counts: SidebarCounts): { title: string; items: { label: strin
     {
       title: "Content",
       items: [
+        { label: "Featured", href: "/admin/featured", icon: Star },
         { label: "Needs Review", href: "/admin/review", icon: CheckSquare, badge: counts.needsReview, tone: "amber" },
         { label: "Published", href: "/admin/published", icon: CheckCircle2 },
         { label: "Flagged", href: "/admin/flagged", icon: Flag, badge: counts.flags, tone: "rose" },
