@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense, createContext, useContext } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -118,17 +118,32 @@ function FeedbackInner() {
   );
 }
 
-export function FeedbackClient() {
+export type FeedbackInitial = {
+  userId: string | null;
+  email: string;
+  name: string;
+};
+
+const InitialContext = createContext<FeedbackInitial>({
+  userId: null,
+  email: "",
+  name: "",
+});
+
+export function FeedbackClient({ initial }: { initial: FeedbackInitial }) {
   return (
-    <Suspense fallback={null}>
-      <FeedbackInner />
-    </Suspense>
+    <InitialContext.Provider value={initial}>
+      <Suspense fallback={null}>
+        <FeedbackInner />
+      </Suspense>
+    </InitialContext.Provider>
   );
 }
 
 // ── Resource suggestion (writes to content_suggestions) ─────────────────────
 
 function ResourceForm() {
+  const initial = useContext(InitialContext);
   const [form, setForm] = useState({
     url: "",
     title: "",
@@ -136,7 +151,7 @@ function ResourceForm() {
     topic: "",
     language: "English",
     notes: "",
-    email: "",
+    email: initial.email,
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -159,6 +174,7 @@ function ResourceForm() {
       language: form.language || null,
       notes: form.notes || null,
       submitter_email: form.email || user?.email || null,
+      submitter_user_id: user?.id || null,
       status: "new",
     });
     setSubmitting(false);
@@ -280,6 +296,7 @@ function ResourceForm() {
 // ── Improvement / Issue (writes to site_suggestions) ────────────────────────
 
 function SiteSuggestionForm({ category }: { category: "improvement" | "issue" }) {
+  const initial = useContext(InitialContext);
   const [form, setForm] = useState({
     subject: "",
     details: "",
@@ -289,8 +306,8 @@ function SiteSuggestionForm({ category }: { category: "improvement" | "issue" })
       document.referrer.includes(window.location.host)
         ? document.referrer
         : "",
-    name: "",
-    email: "",
+    name: initial.name,
+    email: initial.email,
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);

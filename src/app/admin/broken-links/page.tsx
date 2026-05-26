@@ -2,13 +2,15 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import type { ContentItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function BrokenLinksPage() {
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("*")

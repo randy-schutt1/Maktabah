@@ -4,7 +4,8 @@ import { AdminKpi } from "@/components/admin/AdminKpi";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import { speakersByIds, topicsByIds } from "@/lib/queries";
 import { fmtDate, fmtDuration } from "@/lib/utils";
 import type { ContentItem } from "@/lib/types";
@@ -12,7 +13,8 @@ import type { ContentItem } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function ReviewQueue() {
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("*")

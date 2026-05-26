@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { getSupabaseServer } from "@/lib/supabase-server";
 import { updateProfileAction } from "@/lib/user-auth-actions";
 import { ContinueWatchingRail } from "@/components/site/ContinueWatchingRail";
+import { SavedRail } from "@/components/site/SavedRail";
 import type { UserProfile } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,8 @@ export default async function ProfilePage({
           </div>
 
           <ContinueWatchingRail userId={user.id} variant="grid" limit={12} />
+
+          <SavedRail userId={user.id} />
 
           <form action={updateProfileAction} className="rounded-2xl border border-line bg-card p-6 md:p-8 shadow-sm space-y-5 max-w-2xl">
             <Field label="Display name">

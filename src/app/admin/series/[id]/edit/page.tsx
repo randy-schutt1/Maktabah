@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { SeriesForm } from "@/components/admin/SeriesForm";
 import { fetchSpeakers, fetchTopics } from "@/lib/queries";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import type { Series } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,8 @@ export default async function EditSeries({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const [{ data }, speakers, topics] = await Promise.all([
     sb.from("series").select("*").eq("id", id).maybeSingle(),
     fetchSpeakers(),

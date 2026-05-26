@@ -2,7 +2,8 @@ import { MessageSquare, Flag, ExternalLink, CheckCircle2, Clock, Sparkles } from
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminKpi } from "@/components/admin/AdminKpi";
 import { Badge } from "@/components/ui/Badge";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import { fmtDate } from "@/lib/utils";
 import { setSiteSuggestionStatus } from "@/lib/admin-actions";
 
@@ -39,7 +40,8 @@ export default async function SiteSuggestionsPage({
     rawTab === "issue" ? "issue" : "improvement";
   const statusFilter = (rawStatus as SiteSuggestion["status"] | undefined) || null;
 
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   let q = sb
     .from("site_suggestions")
     .select("*")

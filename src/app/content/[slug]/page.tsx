@@ -14,6 +14,7 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
 import { Badge } from "@/components/ui/Badge";
 import { ContentDetailActions } from "@/components/site/ContentDetailActions";
+import { BookmarkButton } from "@/components/site/BookmarkButton";
 import { ContentCard } from "@/components/site/ContentCard";
 import { VideoFrame } from "@/components/site/VideoFrame";
 import { fetchContentBySlug, fetchContent, speakersByIds } from "@/lib/queries";
@@ -143,10 +144,17 @@ export default async function ContentDetail({
               </Link>
             )}
 
-            <ContentDetailActions
-              contentItemId={item.id}
-              sourceUrl={item.source_url}
-            />
+            <div className="flex items-center gap-3 flex-wrap">
+              <ContentDetailActions
+                contentItemId={item.id}
+                sourceUrl={item.source_url}
+              />
+              <BookmarkButton
+                contentId={item.id}
+                returnTo={`/content/${item.slug}`}
+                variant="pill"
+              />
+            </div>
 
             <section className="mt-10">
               <h2 className="text-xs uppercase tracking-[0.18em] text-ink-faint mb-3">

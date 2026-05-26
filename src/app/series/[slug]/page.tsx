@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
 import { SeriesDetailLayout } from "@/components/site/SeriesDetailLayout";
+import { BookmarkButton } from "@/components/site/BookmarkButton";
 import {
   fetchSeriesBySlug,
   fetchContent,
@@ -127,15 +128,22 @@ export default async function SeriesDetail({
   return (
     <SiteShell>
       <Container className="pt-6 pb-16">
-        <nav className="text-xs text-ink-muted flex items-center gap-1 mb-5">
-          <Link href="/series" className="hover:text-forest">
-            Series
-          </Link>
-          <ChevronRight size={12} />
-          <span className="text-ink truncate">{series.title}</span>
-        </nav>
-
-
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <nav className="text-xs text-ink-muted flex items-center gap-1">
+            <Link href="/series" className="hover:text-forest">
+              Series
+            </Link>
+            <ChevronRight size={12} />
+            <span className="text-ink truncate">{series.title}</span>
+          </nav>
+          <BookmarkButton
+            seriesId={series.id}
+            returnTo={`/series/${series.slug}`}
+            variant="pill"
+            saveLabel="Save series"
+            savedLabel="Saved"
+          />
+        </div>
 
         {/* Premium Layout */}
         <SeriesDetailLayout

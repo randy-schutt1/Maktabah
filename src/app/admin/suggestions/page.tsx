@@ -69,7 +69,17 @@ export default async function Suggestions() {
                   <a href={s.url} target="_blank" rel="noreferrer" className="text-xs text-forest hover:underline truncate block">{s.url}</a>
                 </td>
                 <td className="px-3 py-3 text-ink text-xs">
-                  <div className="font-medium">{s.submitter_name || "Anonymous"}</div>
+                  <div className="font-medium flex items-center gap-1.5">
+                    {s.submitter_name || (s.submitter_user_id ? "Signed-in user" : "Anonymous")}
+                    {s.submitter_user_id && (
+                      <span
+                        className="text-[9px] uppercase tracking-wider bg-forest/10 text-forest px-1.5 py-0.5 rounded font-bold"
+                        title={`User ID: ${s.submitter_user_id}`}
+                      >
+                        Signed in
+                      </span>
+                    )}
+                  </div>
                   {s.submitter_email && (
                     <a href={`mailto:${s.submitter_email}`} className="text-ink-muted hover:text-forest text-[11px]">
                       {s.submitter_email}

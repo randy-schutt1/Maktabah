@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { getSupabase } from "./supabase";
+import { getSupabaseAdmin } from "./supabase";
 import { ADMIN_COOKIE, verifyCookieValue } from "./auth";
 import { slugify } from "./utils";
 
@@ -47,7 +47,7 @@ export async function upsertTopic(formData: FormData) {
     is_active: true,
   };
 
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   if (id) {
     await sb.from("topics").update(payload).eq("id", id);
   } else {
@@ -62,7 +62,7 @@ export async function deleteTopic(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb.from("topics").delete().eq("id", id);
   revalidatePath("/admin/topics");
   revalidatePath("/topics");
@@ -92,7 +92,7 @@ export async function upsertSpeaker(formData: FormData) {
     is_active: true,
   };
 
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   if (id) {
     await sb.from("speakers").update(payload).eq("id", id);
   } else {
@@ -107,7 +107,7 @@ export async function deleteSpeaker(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb.from("speakers").delete().eq("id", id);
   revalidatePath("/admin/speakers");
   revalidatePath("/speakers");
@@ -133,7 +133,7 @@ export async function upsertSeries(formData: FormData) {
     is_active: true,
   };
 
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   if (id) {
     await sb.from("series").update(payload).eq("id", id);
   } else {
@@ -148,7 +148,7 @@ export async function deleteSeries(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb.from("series").delete().eq("id", id);
   revalidatePath("/admin/series");
   revalidatePath("/series");
@@ -160,7 +160,7 @@ export async function deleteContent(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb.from("content_items").delete().eq("id", id);
   revalidatePath("/admin/content");
   revalidatePath("/search");
@@ -170,7 +170,7 @@ export async function toggleContentFeatured(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("is_home_featured")
@@ -193,7 +193,7 @@ export async function upsertSiteContent(formData: FormData) {
   const id = stringOrNull(formData.get("id"));
   const value = (formData.get("value") ?? "").toString();
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb
     .from("site_content")
     .update({ value, updated_at: new Date().toISOString() })
@@ -210,7 +210,7 @@ export async function setSiteSuggestionStatus(formData: FormData) {
   const id = stringOrNull(formData.get("id"));
   const status = stringOrNull(formData.get("status"));
   if (!id || !status) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb
     .from("site_suggestions")
     .update({ status, reviewed_at: new Date().toISOString() })
@@ -231,7 +231,7 @@ export async function bulkSetContentFeatured(formData: FormData) {
   const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (!ids.length) return;
   const flag = action === "feature";
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb
     .from("content_items")
     .update({ is_home_featured: flag })
@@ -251,7 +251,7 @@ export async function bulkSetSeriesFeatured(formData: FormData) {
   const ids = idsRaw.split(",").map((s) => s.trim()).filter(Boolean);
   if (!ids.length) return;
   const flag = action === "feature";
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb.from("series").update({ is_featured: flag }).in("id", ids);
   revalidatePath("/admin/featured");
   revalidatePath("/admin/series");
@@ -259,11 +259,80 @@ export async function bulkSetSeriesFeatured(formData: FormData) {
   revalidatePath("/topics");
 }
 
+// ─── Create content from the Add Content form ────────────────
+
+type CreateContentInput = {
+  title: string;
+  description: string;
+  source_url: string;
+  embed_url: string | null;
+  source_platform: string | null;
+  thumbnail_url: string | null;
+  duration_seconds: number | null;
+  language: string;
+  content_type: string;
+  level: string;
+  video_id: string | null;
+  primary_topic_id: string | null;
+  speaker_id: string | null;
+  series_id: string | null;
+  episode_number: number | null;
+  tags: string[];
+  asDraft: boolean;
+};
+
+export async function createContentItem(input: CreateContentInput) {
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
+  const slug =
+    slugify(input.title) + "-" + Math.random().toString(36).slice(2, 6);
+  const { error } = await sb.from("content_items").insert({
+    title: input.title,
+    slug,
+    description: input.description,
+    source_url: input.source_url,
+    embed_url: input.embed_url,
+    source_platform: input.source_platform,
+    thumbnail_url: input.thumbnail_url,
+    duration_seconds: input.duration_seconds,
+    language: input.language,
+    content_type: input.content_type,
+    level: input.level,
+    video_id: input.video_id,
+    primary_topic_id: input.primary_topic_id,
+    speaker_id: input.speaker_id,
+    series_id: input.series_id,
+    episode_number: input.episode_number,
+    review_status: input.asDraft ? "needs_review" : "imported",
+    publication_status: input.asDraft ? "draft" : "published",
+    published_at: input.asDraft ? null : new Date().toISOString(),
+    tags: input.tags,
+  });
+  if (error) {
+    return { error: error.message };
+  }
+  revalidatePath("/admin/content");
+  revalidatePath("/");
+  revalidatePath("/search");
+  return { error: null };
+}
+
+export async function findDuplicateContent(sourceUrl: string) {
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
+  const { data } = await sb
+    .from("content_items")
+    .select("id,title,slug")
+    .eq("source_url", sourceUrl)
+    .limit(1);
+  return (data || [])[0] || null;
+}
+
 export async function publishContent(formData: FormData) {
   await requireAdmin();
   const id = stringOrNull(formData.get("id"));
   if (!id) return;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb
     .from("content_items")
     .update({

@@ -17,8 +17,7 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, Textarea, Select } from "@/components/ui/Input";
-import { getSupabase } from "@/lib/supabase";
-import { slugify } from "@/lib/utils";
+import { createContentItem, findDuplicateContent } from "@/lib/admin-actions";
 import { CONTENT_TYPES, LEVELS, LANGUAGES } from "@/lib/types";
 
 type Meta = {
@@ -89,13 +88,8 @@ export default function NewContentForm({
       });
       setDescription(imported.description || "");
 
-      const sb = getSupabase();
-      const { data } = await sb
-        .from("content_items")
-        .select("id")
-        .eq("source_url", url)
-        .limit(1);
-      setDuplicateFound((data || []).length > 0);
+      const dup = await findDuplicateContent(url);
+      setDuplicateFound(!!dup);
     } catch (err) {
       setMeta(null);
       setImportError(err instanceof Error ? err.message : "Could not import metadata.");
@@ -107,11 +101,8 @@ export default function NewContentForm({
   async function save(asReview: boolean) {
     if (!meta) return;
     setSaving(true);
-    const sb = getSupabase();
-    const slug = slugify(meta.title) + "-" + Math.random().toString(36).slice(2, 6);
-    const { error } = await sb.from("content_items").insert({
+    const { error } = await createContentItem({
       title: meta.title,
-      slug,
       description,
       source_url: url,
       embed_url: meta.embed_url,
@@ -126,14 +117,12 @@ export default function NewContentForm({
       speaker_id: speakerId || null,
       series_id: seriesId || null,
       episode_number: episodeNumber ? Number(episodeNumber) : null,
-      review_status: asReview ? "needs_review" : "imported",
-      publication_status: asReview ? "draft" : "published",
-      published_at: asReview ? null : new Date().toISOString(),
       tags: tagsRaw.split(",").map((t) => t.trim()).filter(Boolean),
+      asDraft: asReview,
     });
     setSaving(false);
     if (error) {
-      alert(error.message);
+      alert(error);
       return;
     }
     router.push("/admin/content");

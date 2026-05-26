@@ -1,4 +1,4 @@
-import { getSupabase } from "./supabase";
+import { getSupabase, getSupabaseAdmin } from "./supabase";
 import type {
   ContentItem,
   Series,
@@ -183,7 +183,7 @@ export async function topicsByIds(ids: (string | null | undefined)[]) {
 }
 
 export async function fetchSuggestions() {
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_suggestions")
     .select("*")
@@ -192,7 +192,7 @@ export async function fetchSuggestions() {
 }
 
 export async function fetchFlags() {
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_flags")
     .select("*")
@@ -201,7 +201,7 @@ export async function fetchFlags() {
 }
 
 export async function adminStats() {
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   const [published, needsReview, suggestions, flags, brokenLinks] = await Promise.all([
     sb.from("content_items").select("id", { count: "exact", head: true }).eq("publication_status", "published"),
     sb
@@ -250,6 +250,65 @@ export type ContinueWatchingRow = {
   /** 0..1, how far into the video the user has watched. */
   progress: number;
 };
+
+// ─── Bookmarks ───────────────────────────────────────────────
+
+export type BookmarkRow = {
+  content_item_id: string | null;
+  series_id: string | null;
+  created_at: string;
+  content: ContentItem | null;
+  series: Series | null;
+};
+
+/** Returns true if the user has bookmarked this content item. */
+export async function isContentBookmarked(userId: string, contentId: string): Promise<boolean> {
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("bookmarks")
+    .select("user_id")
+    .eq("user_id", userId)
+    .eq("content_item_id", contentId)
+    .maybeSingle();
+  return !!data;
+}
+
+/** Returns true if the user has bookmarked this series. */
+export async function isSeriesBookmarked(userId: string, seriesId: string): Promise<boolean> {
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("bookmarks")
+    .select("user_id")
+    .eq("user_id", userId)
+    .eq("series_id", seriesId)
+    .maybeSingle();
+  return !!data;
+}
+
+/** Fetch all bookmarks for a user with full content/series rows attached. */
+export async function fetchBookmarks(userId: string): Promise<BookmarkRow[]> {
+  const sb = getSupabase();
+  const { data } = await sb
+    .from("bookmarks")
+    .select(`content_item_id, series_id, created_at,
+             content:content_items(*),
+             series:series(*)`)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  return (data || []).map((r: {
+    content_item_id: string | null;
+    series_id: string | null;
+    created_at: string;
+    content: ContentItem | ContentItem[] | null;
+    series: Series | Series[] | null;
+  }) => ({
+    content_item_id: r.content_item_id,
+    series_id: r.series_id,
+    created_at: r.created_at,
+    content: Array.isArray(r.content) ? r.content[0] : r.content,
+    series: Array.isArray(r.series) ? r.series[0] : r.series,
+  }));
+}
 
 export async function fetchContinueWatching(
   userId: string,

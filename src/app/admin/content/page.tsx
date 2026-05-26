@@ -4,16 +4,18 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink, Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { speakersByIds } from "@/lib/queries";
 import { deleteContent, toggleContentFeatured, publishContent } from "@/lib/admin-actions";
+import { requireAdmin } from "@/lib/admin-guard";
 import { fmtDate, fmtDuration } from "@/lib/utils";
 import type { ContentItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function AllContent() {
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("*")

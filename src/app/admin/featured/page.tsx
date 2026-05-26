@@ -1,7 +1,8 @@
 import { Star } from "lucide-react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { FeaturedTable, type FeaturedRow } from "@/components/admin/FeaturedTable";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import { speakersByIds } from "@/lib/queries";
 import {
   bulkSetContentFeatured,
@@ -19,7 +20,8 @@ export default async function AdminFeaturedPage({
   const { tab: rawTab } = await searchParams;
   const tab: "videos" | "series" = rawTab === "series" ? "series" : "videos";
 
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
 
   // ── Videos (content_items) ─────────────────────────────────
   const { data: videoRows } = await sb

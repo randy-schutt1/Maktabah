@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { TopicForm } from "@/components/admin/TopicForm";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import type { Topic } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,8 @@ export default async function EditTopic({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb.from("topics").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   return (

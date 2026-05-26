@@ -5,7 +5,8 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input, Textarea, Select } from "@/components/ui/Input";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import { speakersByIds, topicsByIds } from "@/lib/queries";
 import type { ContentItem } from "@/lib/types";
 import { CONTENT_TYPES, LEVELS, LANGUAGES } from "@/lib/types";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
 
 export default async function EditContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb.from("content_items").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const item = data as ContentItem;

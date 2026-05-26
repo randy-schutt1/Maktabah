@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export async function saveContent(formData: FormData) {
+  await requireAdmin();
   const id = formData.get("id") as string;
   const action = formData.get("action") as string;
-  const sb = getSupabase();
+  const sb = getSupabaseAdmin();
   await sb
     .from("content_items")
     .update({

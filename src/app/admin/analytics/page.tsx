@@ -2,7 +2,8 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminKpi } from "@/components/admin/AdminKpi";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import {
   ThumbsUp,
   ThumbsDown,
@@ -16,7 +17,8 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function AdminAnalyticsPage() {
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
 
   // 1. Fetch all content view events
   const { data: rawEvents } = await sb

@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { fetchFlags } from "@/lib/queries";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { requireAdmin } from "@/lib/admin-guard";
 import { fmtDate } from "@/lib/utils";
 import type { ContentItem } from "@/lib/types";
 
@@ -13,7 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Flagged() {
   const flags = await fetchFlags();
-  const sb = getSupabase();
+  await requireAdmin();
+  const sb = getSupabaseAdmin();
   const { data } = await sb
     .from("content_items")
     .select("*")
