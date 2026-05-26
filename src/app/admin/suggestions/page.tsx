@@ -68,7 +68,14 @@ export default async function Suggestions() {
                   <div className="font-medium text-ink line-clamp-1">{s.suggested_title || s.url}</div>
                   <a href={s.url} target="_blank" rel="noreferrer" className="text-xs text-forest hover:underline truncate block">{s.url}</a>
                 </td>
-                <td className="px-3 py-3 text-ink">{s.submitter_name || "Anonymous"}</td>
+                <td className="px-3 py-3 text-ink text-xs">
+                  <div className="font-medium">{s.submitter_name || "Anonymous"}</div>
+                  {s.submitter_email && (
+                    <a href={`mailto:${s.submitter_email}`} className="text-ink-muted hover:text-forest text-[11px]">
+                      {s.submitter_email}
+                    </a>
+                  )}
+                </td>
                 <td className="px-3 py-3"><Badge tone="green">{s.suggested_topic || "—"}</Badge></td>
                 <td className="px-3 py-3 text-ink-muted">{s.language || "—"}</td>
                 <td className="px-3 py-3"><Badge tone="rose">YouTube</Badge></td>

@@ -2,25 +2,37 @@
 
 import { useState } from "react";
 import { Maximize2, Minimize2, PlayCircle, Youtube } from "lucide-react";
+import { TrackedYouTubeIframe } from "./TrackedYouTubeIframe";
 
 type Props = {
+  contentItemId?: string;
   embedUrl: string | null;
   sourceUrl: string;
   thumbnail: string | null;
   title: string;
   platform?: string | null;
+  durationSeconds?: number | null;
 };
 
 /**
  * Responsive 16:9 video frame with theater-mode toggle.
  * Theater mode widens the frame to the viewport width without leaving the page.
  */
-export function VideoFrame({ embedUrl, sourceUrl, thumbnail, title, platform }: Props) {
+export function VideoFrame({
+  contentItemId,
+  embedUrl,
+  sourceUrl,
+  thumbnail,
+  title,
+  platform,
+  durationSeconds,
+}: Props) {
   const [theater, setTheater] = useState(false);
   const youtubeId = embedUrl?.match(/embed\/([^?&]+)/)?.[1];
   const embedSrc = embedUrl
-    ? `${embedUrl}${embedUrl.includes("?") ? "&" : "?"}rel=0&modestbranding=1${youtubeId ? `` : ""}`
+    ? `${embedUrl}${embedUrl.includes("?") ? "&" : "?"}rel=0&modestbranding=1`
     : null;
+  const canTrackProgress = Boolean(contentItemId && embedUrl && youtubeId);
 
   return (
     <>
@@ -41,7 +53,16 @@ export function VideoFrame({ embedUrl, sourceUrl, thumbnail, title, platform }: 
               : "relative aspect-video rounded-2xl overflow-hidden bg-ink shadow-[0_20px_50px_-20px_rgba(16,42,31,0.45)] ring-1 ring-line"
           }
         >
-          {embedSrc ? (
+          {embedUrl && canTrackProgress ? (
+            <TrackedYouTubeIframe
+              key={contentItemId}
+              contentItemId={contentItemId!}
+              embedUrl={embedUrl}
+              title={title}
+              durationSeconds={durationSeconds}
+              className={`absolute inset-0 h-full w-full ${theater ? "rounded-xl" : ""}`}
+            />
+          ) : embedSrc ? (
             <iframe
               src={embedSrc}
               className={`absolute inset-0 h-full w-full ${theater ? "rounded-xl" : ""}`}

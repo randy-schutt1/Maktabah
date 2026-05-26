@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -19,7 +19,7 @@ import {
 import { Container } from "@/components/site/Container";
 import { Input, Textarea, Select } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { LANGUAGES } from "@/lib/types";
 
 type Mode = "resource" | "improvement" | "issue";
@@ -53,11 +53,6 @@ function FeedbackInner() {
   const sp = useSearchParams();
   const initialMode = ((sp.get("type") as Mode) || "resource") as Mode;
   const [mode, setMode] = useState<Mode>(initialMode);
-  useEffect(() => {
-    const t = sp.get("type") as Mode | null;
-    if (t && t !== mode) setMode(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sp]);
 
   function setTab(next: Mode) {
     setMode(next);
@@ -152,7 +147,10 @@ function ResourceForm() {
     setError(null);
     if (!form.url) return setError("URL is required.");
     setSubmitting(true);
-    const sb = getSupabase();
+    const sb = getSupabaseBrowser();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
     const { error: err } = await sb.from("content_suggestions").insert({
       url: form.url,
       suggested_title: form.title || null,
@@ -160,7 +158,7 @@ function ResourceForm() {
       suggested_topic: form.topic || null,
       language: form.language || null,
       notes: form.notes || null,
-      submitter_email: form.email || null,
+      submitter_email: form.email || user?.email || null,
       status: "new",
     });
     setSubmitting(false);
@@ -285,7 +283,12 @@ function SiteSuggestionForm({ category }: { category: "improvement" | "issue" })
   const [form, setForm] = useState({
     subject: "",
     details: "",
-    pageUrl: "",
+    pageUrl:
+      typeof window !== "undefined" &&
+      document.referrer &&
+      document.referrer.includes(window.location.host)
+        ? document.referrer
+        : "",
     name: "",
     email: "",
   });
@@ -293,29 +296,22 @@ function SiteSuggestionForm({ category }: { category: "improvement" | "issue" })
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (typeof window !== "undefined" && !form.pageUrl) {
-      const ref = document.referrer;
-      if (ref && ref.includes(window.location.host)) {
-        setForm((f) => ({ ...f, pageUrl: ref }));
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     if (!form.details.trim()) return setError("Please describe what's on your mind.");
     setSubmitting(true);
-    const sb = getSupabase();
+    const sb = getSupabaseBrowser();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
     const { error: err } = await sb.from("site_suggestions").insert({
       category,
       subject: form.subject || null,
       details: form.details,
       page_url: form.pageUrl || null,
       submitter_name: form.name || null,
-      submitter_email: form.email || null,
+      submitter_email: form.email || user?.email || null,
       status: "new",
     });
     setSubmitting(false);

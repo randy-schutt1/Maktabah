@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X, User, LogOut } from "lucide-react";
+import { Menu, Search, X, User, LogOut, CircleUserRound } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 import { signOutUser } from "@/lib/user-auth-actions";
@@ -92,6 +92,13 @@ export function Header({ userEmail, displayName }: HeaderProps = {}) {
                   <div className="px-3 py-2 text-[11px] text-ink-faint border-b border-line mb-1 truncate">
                     Signed in as <span className="text-ink font-medium">{userEmail}</span>
                   </div>
+                  <Link
+                    href="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="w-full text-left px-3 py-2 rounded-md text-sm text-ink hover:bg-cream-2 flex items-center gap-2"
+                  >
+                    <CircleUserRound size={14} /> Profile
+                  </Link>
                   <form action={signOutUser}>
                     <button
                       type="submit"
@@ -144,15 +151,25 @@ export function Header({ userEmail, displayName }: HeaderProps = {}) {
               );
             })}
             {userEmail ? (
-              <form action={signOutUser}>
-                <button
-                  type="submit"
+              <>
+                <Link
+                  href="/profile"
+                  onClick={close}
                   className="mt-2 w-full flex items-center justify-center gap-2 h-10 rounded-full border border-line bg-card text-ink font-medium hover:bg-cream-2 text-sm transition"
                 >
-                  <LogOut size={15} />
-                  <span>Sign out ({displayName || userEmail.split("@")[0]})</span>
-                </button>
-              </form>
+                  <CircleUserRound size={15} />
+                  <span>Profile</span>
+                </Link>
+                <form action={signOutUser}>
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 h-10 rounded-full border border-line bg-card text-ink font-medium hover:bg-cream-2 text-sm transition"
+                  >
+                    <LogOut size={15} />
+                    <span>Sign out ({displayName || userEmail.split("@")[0]})</span>
+                  </button>
+                </form>
+              </>
             ) : (
               <Link
                 href={`/signin?next=${encodeURIComponent(pathname || "/")}`}

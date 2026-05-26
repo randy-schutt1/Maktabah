@@ -15,7 +15,8 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { Thumbnail } from "./Thumbnail";
 import { fmtDuration, fmtDurationHuman } from "@/lib/utils";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import { TrackedYouTubeIframe } from "./TrackedYouTubeIframe";
 
 function getStoredVote(contentItemId: string): "like" | "dislike" | null {
   if (typeof window === "undefined") return null;
@@ -63,7 +64,7 @@ export function SeriesPlaylist({
     // Register view once per session per content item
     const alreadyViewed = sessionStorage.getItem(`maktabah_view_${activeId}`);
     if (!alreadyViewed) {
-      const sb = getSupabase();
+      const sb = getSupabaseBrowser();
       sb.from("content_view_events")
         .insert({
           content_item_id: activeId,
@@ -81,7 +82,7 @@ export function SeriesPlaylist({
     if (userVote || isVoting || !activeId) return;
     setIsVoting(true);
     try {
-      const sb = getSupabase();
+      const sb = getSupabaseBrowser();
       const { error } = await sb.from("content_view_events").insert({
         content_item_id: activeId,
         event_type: type,
@@ -139,10 +140,6 @@ export function SeriesPlaylist({
     );
   }
 
-  const embedSrc = active.embed_url
-    ? `${active.embed_url}${active.embed_url.includes("?") ? "&" : "?"}rel=0&modestbranding=1&autoplay=0`
-    : null;
-
   return (
     <div
       className={`grid gap-6 ${
@@ -169,16 +166,16 @@ export function SeriesPlaylist({
                 : "relative aspect-video rounded-2xl overflow-hidden bg-ink shadow-[0_20px_50px_-20px_rgba(16,42,31,0.45)] ring-1 ring-line"
             }
           >
-            {embedSrc ? (
-              <iframe
+            {active.embed_url ? (
+              <TrackedYouTubeIframe
                 key={active.id}
-                src={embedSrc}
+                contentItemId={active.id}
+                embedUrl={active.embed_url}
+                title={active.title}
+                durationSeconds={active.duration_seconds}
                 className={`absolute inset-0 h-full w-full ${
                   theater ? "rounded-xl" : ""
                 }`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                title={active.title}
               />
             ) : (
               <a

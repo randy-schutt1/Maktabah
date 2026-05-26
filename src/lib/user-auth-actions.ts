@@ -88,3 +88,32 @@ export async function signOutUserAction() {
 export async function signOutUser() {
   await signOutUserAction();
 }
+
+export async function updateProfileAction(formData: FormData) {
+  const displayName = String(formData.get("display_name") || "").trim();
+  const avatarUrl = String(formData.get("avatar_url") || "").trim();
+
+  const sb = await getSupabaseServer();
+  const {
+    data: { user },
+  } = await sb.auth.getUser();
+
+  if (!user) {
+    redirect("/signin?next=/profile");
+  }
+
+  const { error } = await sb.from("profiles").upsert({
+    id: user.id,
+    email: user.email ?? null,
+    display_name: displayName || user.email?.split("@")[0] || null,
+    avatar_url: avatarUrl || null,
+  });
+
+  if (error) {
+    redirect(`/profile?error=${encodeURIComponent(error.message)}`);
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/profile");
+  redirect("/profile?saved=1");
+}

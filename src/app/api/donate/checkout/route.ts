@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { getCurrentUser } from "@/lib/supabase-server";
 
 /**
  * Creates a Stripe Checkout session for a one-time or recurring donation.
@@ -55,6 +56,8 @@ export async function POST(req: Request) {
   }
 
   const stripe = new Stripe(secret);
+  const user = await getCurrentUser();
+  const donorEmail = body.email || user?.email || undefined;
 
   const origin =
     process.env.NEXT_PUBLIC_SITE_URL ||
@@ -71,7 +74,7 @@ export async function POST(req: Request) {
   const session = await stripe.checkout.sessions.create({
     mode,
     payment_method_types: ["card"],
-    customer_email: body.email || undefined,
+    customer_email: donorEmail,
     line_items: [
       {
         price_data: {
@@ -94,6 +97,8 @@ export async function POST(req: Request) {
     metadata: {
       source: "maktabah_donate",
       tier: body.tier || "custom",
+      user_id: user?.id || "",
+      donor_email: donorEmail || "",
     },
   });
 

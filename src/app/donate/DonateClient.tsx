@@ -51,13 +51,13 @@ const TIER_AMOUNTS: Record<string, number> = {
   "Library Patron": 50,
 };
 
-export function DonateClient() {
+export function DonateClient({ initialEmail = "" }: { initialEmail?: string }) {
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
   const [customAmount, setCustomAmount] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -263,7 +263,7 @@ export function DonateClient() {
                       {isSubmitting ? "Redirecting to Stripe..." : selectedTier ? `Donate ${`$${TIER_AMOUNTS[selectedTier]}`}/month` : customAmount ? `Donate $${customAmount}` : "Complete Sadaqah"}
                     </button>
                     <p className="mt-2 text-[10px] text-ink-faint text-center">
-                      Secure checkout powered by Stripe. You'll be redirected to complete payment.
+                      Secure checkout powered by Stripe. You&apos;ll be redirected to complete payment.
                     </p>
                   </div>
                 </form>

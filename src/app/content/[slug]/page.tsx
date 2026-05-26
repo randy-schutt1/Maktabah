@@ -76,11 +76,13 @@ export default async function ContentDetail({
           <div>
             <div className="group">
               <VideoFrame
+                contentItemId={item.id}
                 embedUrl={item.embed_url}
                 sourceUrl={item.source_url}
                 thumbnail={item.thumbnail_url}
                 title={item.title}
                 platform={item.source_platform}
+                durationSeconds={item.duration_seconds}
               />
             </div>
 

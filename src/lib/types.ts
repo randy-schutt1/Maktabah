@@ -122,6 +122,7 @@ export type ContentSuggestion = {
   notes: string | null;
   submitter_name: string | null;
   submitter_email: string | null;
+  submitter_user_id: string | null;
   status: string;
   reviewed_by: string | null;
   reviewed_at: string | null;
@@ -135,10 +136,20 @@ export type ContentFlag = {
   issue_type: string;
   details: string | null;
   reporter_email: string | null;
+  submitter_user_id: string | null;
   status: string;
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
+};
+
+export type UserProfile = {
+  id: string;
+  display_name: string | null;
+  email: string | null;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export const SPEAKER_LABELS: Record<string, { label: string; tone: "green" | "blue" | "amber" | "gray" }> = {

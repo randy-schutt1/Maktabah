@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Textarea, Input } from "@/components/ui/Input";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 const REASONS = [
   { value: "broken_link", label: "Broken embed / link doesn't play", icon: Link2Off },
@@ -55,12 +55,15 @@ export function ReportIssueModal({
     }
     setSubmitting(true);
     setError(null);
-    const sb = getSupabase();
+    const sb = getSupabaseBrowser();
+    const {
+      data: { user },
+    } = await sb.auth.getUser();
     const { error: err } = await sb.from("content_flags").insert({
       content_item_id: contentItemId,
       issue_type: reason,
       details: details || null,
-      reporter_email: email || null,
+      reporter_email: email || user?.email || null,
       status: "new",
     });
     setSubmitting(false);
@@ -236,4 +239,3 @@ export function ReportIssueModal({
     </div>
   );
 }
-

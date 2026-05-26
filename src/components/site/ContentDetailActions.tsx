@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Flag, Share2, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { ReportIssueModal } from "./ReportIssueModal";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 function getStoredVote(contentItemId: string): "like" | "dislike" | null {
   if (typeof window === "undefined") return null;
@@ -31,7 +31,7 @@ export function ContentDetailActions({
     // Track 'view' event once per session
     const alreadyViewed = sessionStorage.getItem(`maktabah_view_${contentItemId}`);
     if (!alreadyViewed) {
-      const sb = getSupabase();
+      const sb = getSupabaseBrowser();
       sb.from("content_view_events")
         .insert({
           content_item_id: contentItemId,
@@ -49,7 +49,7 @@ export function ContentDetailActions({
     if (userVote || isVoting) return;
     setIsVoting(true);
     try {
-      const sb = getSupabase();
+      const sb = getSupabaseBrowser();
       const { error } = await sb.from("content_view_events").insert({
         content_item_id: contentItemId,
         event_type: type,
