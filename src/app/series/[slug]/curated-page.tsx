@@ -13,25 +13,26 @@ import {
   SeriesPlaylist,
   type PlaylistEpisode,
 } from "@/components/site/SeriesPlaylist";
-import { fetchContentBySlugs, speakersByIds } from "@/lib/queries";
+import { fetchContentByVideoIds, speakersByIds } from "@/lib/queries";
 import { fmtDurationHuman } from "@/lib/utils";
 import type { CuratedSeries } from "@/lib/curated";
 
 /**
  * Renders a virtual "curated" series — its episode list is hand-authored in
- * src/lib/curated.ts and overlays existing content_items by slug. The series
+ * src/lib/curated.ts and overlays existing content_items by YouTube video id. The series
  * itself is not a DB row.
  */
 export async function CuratedSeriesPage({ series }: { series: CuratedSeries }) {
-  const slugs = series.episodes.map((e) => e.slug);
-  const items = await fetchContentBySlugs(slugs);
-  const itemBySlug = new Map(items.map((i) => [i.slug, i]));
+  const items = await fetchContentByVideoIds(
+    series.episodes.map((e) => e.video_id)
+  );
+  const itemByVideoId = new Map(items.map((i) => [i.video_id, i]));
   const speakers = await speakersByIds(items.map((i) => i.speaker_id));
 
   // Preserve the curated order
   const episodes: PlaylistEpisode[] = series.episodes
     .flatMap((curated, idx) => {
-      const item = itemBySlug.get(curated.slug);
+      const item = itemByVideoId.get(curated.video_id);
       if (!item) return [];
       return [{
         id: item.id,

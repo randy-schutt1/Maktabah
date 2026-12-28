@@ -136,10 +136,14 @@ export async function fetchFeaturedHomeContent(): Promise<ContentItem[]> {
   return (data || []) as ContentItem[];
 }
 
-export async function fetchContentBySlugs(slugs: string[]): Promise<ContentItem[]> {
-  if (slugs.length === 0) return [];
+export async function fetchContentByVideoIds(videoIds: string[]): Promise<ContentItem[]> {
+  if (videoIds.length === 0) return [];
   const sb = getSupabase();
-  const { data } = await sb.from("content_items").select("*").in("slug", slugs);
+  const { data } = await sb
+    .from("content_items")
+    .select("*")
+    .in("video_id", videoIds)
+    .eq("publication_status", "published");
   return (data || []) as ContentItem[];
 }
 
