@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { BOT_CHECK_MESSAGE, isLikelyBot } from "./bot-check";
 import { getSupabaseServer } from "./supabase-server";
 
 function siteOrigin(): string {
@@ -14,6 +15,10 @@ export async function signUpAction(formData: FormData) {
   const password = String(formData.get("password") || "");
   const displayName = String(formData.get("display_name") || "").trim();
   const next = String(formData.get("next") || "/") || "/";
+
+  if (await isLikelyBot()) {
+    redirect(`/signup?error=${encodeURIComponent(BOT_CHECK_MESSAGE)}&next=${encodeURIComponent(next)}`);
+  }
 
   if (!email || !password) {
     redirect(`/signup?error=${encodeURIComponent("Email and password are required.")}&next=${encodeURIComponent(next)}`);
@@ -59,6 +64,10 @@ export async function signInAction(formData: FormData) {
   const password = String(formData.get("password") || "");
   const next = String(formData.get("next") || "/") || "/";
 
+  if (await isLikelyBot()) {
+    redirect(`/signin?error=${encodeURIComponent(BOT_CHECK_MESSAGE)}&next=${encodeURIComponent(next)}`);
+  }
+
   if (!email || !password) {
     redirect(
       `/signin?error=${encodeURIComponent("Enter your email and password.")}&next=${encodeURIComponent(next)}`
@@ -88,6 +97,10 @@ export async function signInAction(formData: FormData) {
 /** Send a password-reset email. */
 export async function requestPasswordResetAction(formData: FormData) {
   const email = String(formData.get("email") || "").trim();
+  if (await isLikelyBot()) {
+    redirect(`/forgot-password?error=${encodeURIComponent(BOT_CHECK_MESSAGE)}`);
+  }
+
   if (!email) {
     redirect(`/forgot-password?error=${encodeURIComponent("Enter the email on your account.")}`);
   }
