@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { ADMIN_COOKIE, verifyCookieValue } from "@/lib/auth";
 import { fetchVideoMetadata } from "@/lib/youtube";
 
 type ImportRequest = {
@@ -6,6 +8,13 @@ type ImportRequest = {
 };
 
 export async function POST(request: Request) {
+  // Only the admin "Add content" form uses this. The proxy guards /admin pages,
+  // not /api, so the sign-in has to be checked here.
+  const jar = await cookies();
+  if (!verifyCookieValue(jar.get(ADMIN_COOKIE)?.value)) {
+    return NextResponse.json({ error: "Sign in as admin first." }, { status: 401 });
+  }
+
   let body: ImportRequest;
   try {
     body = (await request.json()) as ImportRequest;

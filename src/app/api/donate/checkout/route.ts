@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { BOT_CHECK_MESSAGE, isLikelyBot } from "@/lib/bot-check";
 import { getCurrentUser } from "@/lib/supabase-server";
 
 /**
@@ -12,6 +13,10 @@ import { getCurrentUser } from "@/lib/supabase-server";
  * Optional env: NEXT_PUBLIC_SITE_URL (defaults to the request origin)
  */
 export async function POST(req: Request) {
+  if (await isLikelyBot()) {
+    return NextResponse.json({ error: BOT_CHECK_MESSAGE }, { status: 403 });
+  }
+
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) {
     return NextResponse.json(

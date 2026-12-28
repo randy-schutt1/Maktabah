@@ -10,6 +10,7 @@ import {
   credentialsMatch,
   verifyCookieValue,
 } from "@/lib/auth";
+import { BOT_CHECK_MESSAGE, isLikelyBot } from "@/lib/bot-check";
 
 export default async function AdminLogin({
   searchParams,
@@ -24,15 +25,25 @@ export default async function AdminLogin({
     redirect(sp.next || "/admin");
   }
   const sp = await searchParams;
-  const error = sp.e === "1" ? "Email or password is incorrect." : null;
+  const error =
+    sp.e === "1"
+      ? "Email or password is incorrect."
+      : sp.e === "bot"
+        ? BOT_CHECK_MESSAGE
+        : null;
 
   async function login(formData: FormData) {
     "use server";
     const email = String(formData.get("email") || "");
     const password = String(formData.get("password") || "");
     const next = String(formData.get("next") || "/admin") || "/admin";
-    if (!credentialsMatch(email, password)) {
-      const usp = new URLSearchParams({ e: "1" });
+    const failure = (await isLikelyBot())
+      ? "bot"
+      : credentialsMatch(email, password)
+        ? null
+        : "1";
+    if (failure) {
+      const usp = new URLSearchParams({ e: failure });
       if (next && next !== "/admin") usp.set("next", next);
       redirect(`/admin/login?${usp.toString()}`);
     }
