@@ -16,8 +16,7 @@ const nav = [
   { label: "Series", href: "/series" },
   { label: "About", href: "/about" },
   { label: "Feedback", href: "/feedback" },
-  // Hidden 2026-05-26 — re-enable once Support Us page is ready.
-  // { label: "Support Us", href: "/donate" },
+  { label: "Support Us", href: "/donate" },
 ];
 
 type HeaderProps = {

@@ -26,8 +26,7 @@ const cols = [
   {
     title: "Support",
     links: [
-      // Hidden 2026-05-26 — see Header.tsx.
-      // { label: "Support Us", href: "/donate" },
+      { label: "Support Us", href: "/donate" },
       { label: "Feedback", href: "/feedback" },
       { label: "Contact", href: "/contact" },
     ],

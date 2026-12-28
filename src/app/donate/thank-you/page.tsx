@@ -1,51 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, Heart, Home as HomeIcon } from "lucide-react";
+import { Heart } from "lucide-react";
 import { SiteShell } from "@/components/site/SiteShell";
 import { Container } from "@/components/site/Container";
+import { MANAGE_GIFT_URL } from "@/lib/support";
 
 export const dynamic = "force-dynamic";
 
-export default async function ThankYouPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ session_id?: string }>;
-}) {
-  const { session_id } = await searchParams;
+export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 
+export default function ThankYouPage() {
   return (
     <SiteShell>
-      <Container className="py-20">
-        <div className="max-w-xl mx-auto rounded-2xl border border-forest/30 bg-gradient-to-b from-emerald-50/40 to-card p-10 text-center shadow-lg">
-          <div className="h-20 w-20 grid place-items-center mx-auto rounded-full bg-forest text-cream mb-6 shadow-md ring-4 ring-forest/10">
-            <CheckCircle2 size={40} />
-          </div>
-          <h1 className="serif text-4xl font-bold text-forest leading-snug mb-3">
-            JazakAllahu khayran
-          </h1>
-          <p className="text-ink-muted text-base leading-relaxed max-w-md mx-auto mb-6">
-            Your contribution has been received. May Allah ﷻ accept it and make
-            it sadaqah jariyah for you. A receipt has been emailed by Stripe.
-          </p>
-          {session_id && (
-            <p className="text-[11px] text-ink-faint mb-8 font-mono break-all">
-              Reference: {session_id}
-            </p>
-          )}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-md bg-forest text-cream font-semibold text-sm hover:bg-forest-deep transition"
-            >
-              <HomeIcon size={14} /> Return home
-            </Link>
-            <Link
-              href="/topics"
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-md border border-line bg-card text-ink font-semibold text-sm hover:bg-cream-2 transition"
-            >
-              <Heart size={14} /> Keep learning
-            </Link>
-          </div>
+      <Container className="max-w-xl py-20 text-center">
+        <div className="h-14 w-14 rounded-full bg-forest-faint text-forest grid place-items-center mx-auto mb-5" aria-hidden="true">
+          <Heart size={24} />
         </div>
+        <h1 className="serif text-4xl md:text-5xl font-bold text-forest leading-tight mb-4">
+          JazakAllahu khayran
+        </h1>
+        <p className="text-ink-muted leading-relaxed mb-8">
+          Thank you for supporting Maktabah. Your gift helps keep it online,
+          free and without ads. If you chose a monthly gift, you can{" "}
+          <a
+            href={MANAGE_GIFT_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-forest font-medium underline underline-offset-4"
+          >
+            change or cancel it
+          </a>{" "}
+          at any time.
+        </p>
+        <Link
+          href="/topics"
+          className="inline-flex items-center h-11 px-6 rounded-lg bg-forest text-cream font-semibold hover:bg-forest-deep transition"
+        >
+          Keep learning
+        </Link>
       </Container>
     </SiteShell>
   );
